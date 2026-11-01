@@ -1,0 +1,5 @@
+Datos FICTICIOS generados por backend/scripts/generar-demo.js con el formato de los reportes del SIGA.
+Ningún DNI ni nombre corresponde a personas reales.
+
+carga-inicial/: se carga sola al iniciar el modo demo (01/01 al 16/10/2026).
+para-probar/: úselos en la pantalla Importar (rango 01/01/2026 al 23/10/2026) para ver la detección de cambios y un trabajador nuevo.

@@ -1,0 +1,23 @@
+# Datos personales (Ley N.° 29733): nunca se versionan
+datos/
+backend/datos/
+*.xls
+*.xlsx
+*.db
+*.sqlite
+*.sqlite-*
+# Excepción: datos FICTICIOS del modo demo
+!datos-demo/**/*.xls
+# Configuración local
+.env
+# Dependencias y archivos generados
+node_modules/
+backend/public/
+dist/
+target/
+dist/
+build/
+__pycache__/
+*.pyc
+.idea/
+.vscode/

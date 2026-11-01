@@ -1,0 +1,22 @@
+# Al crear una etiqueta vX.Y.Z se arma el paquete de instalación y se publica como Release
+name: Publicar versión
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: cd backend && npm test
+      - run: cd frontend && npm install && npm run build
+      - run: cd backend && node scripts/empaquetar.js
+      - name: Publicar Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/*.zip --title "$GITHUB_REF_NAME" --generate-notes

@@ -1,0 +1,71 @@
+import { enviarArchivo } from './http/enrutador.js';
+import { SITUACIONES } from './modulos/personal/servicio.js';
+import { TIPOS_AJUSTE } from './modulos/asistencia/servicio.js';
+import { ESTADOS } from './modulos/asistencia/motor.js';
+
+export function registrarRutas(r, s, cfg) {
+  const u = (ctx) => ctx.sesion.usuario;
+  const rango = (ctx) => [ctx.consulta.desde, ctx.consulta.hasta];
+
+  // Seguridad
+  r.get('/api/info', () => ({ modo: cfg.modo, version: cfg.version, motor: cfg.motor }), { publica: true });
+  r.get('/api/sesion', (ctx) => ({ usuario: ctx.sesion ? { usuario: ctx.sesion.usuario, nombre: ctx.sesion.nombre, rol: ctx.sesion.rol } : null }), { publica: true });
+  r.post('/api/sesion', async (ctx) => {
+    const usuario = await s.seguridad.autenticar(ctx.cuerpo.usuario, ctx.cuerpo.clave);
+    s.sesiones.crear(ctx.res, usuario);
+    await s.auditoria.registrar(usuario.usuario, 'INICIO_SESION', {});
+    return { usuario };
+  }, { publica: true });
+  r.delete('/api/sesion', (ctx) => { s.sesiones.cerrar(ctx.req, ctx.res); return { ok: true }; }, { publica: true });
+  r.post('/api/sesion/clave', async (ctx) => { await s.seguridad.cambiarClave(ctx.sesion.id, ctx.cuerpo.actual, ctx.cuerpo.nueva); await s.auditoria.registrar(u(ctx), 'CAMBIO_CLAVE', {}); });
+
+  // Catálogos para la interfaz
+  r.get('/api/catalogos', async () => ({ situaciones: SITUACIONES, grupos: (await s.reglas.grupos()).map((g) => ({ codigo: g.codigo, descripcion: g.descripcion, calcula: g.calcula })),
+    tiposAjuste: TIPOS_AJUSTE, estados: ESTADOS }));
+
+  // Personal
+  r.get('/api/personal', () => s.personal.listar());
+  r.get('/api/personal/:dni', (ctx) => s.personal.obtener(ctx.params.dni));
+  r.post('/api/personal', (ctx) => s.personal.guardar(ctx.cuerpo, u(ctx)));
+  r.put('/api/personal/:dni', (ctx) => s.personal.guardar({ ...ctx.cuerpo, dni: ctx.params.dni }, u(ctx)));
+
+  // Reglas
+  r.get('/api/reglas/grupos', () => s.reglas.grupos());
+  r.put('/api/reglas/grupos/:codigo', (ctx) => s.reglas.guardarGrupo(ctx.params.codigo, ctx.cuerpo, u(ctx)));
+  r.get('/api/reglas/feriados', () => s.reglas.feriados());
+  r.post('/api/reglas/feriados', (ctx) => s.reglas.agregarFeriado(ctx.cuerpo.fecha, ctx.cuerpo.descripcion, u(ctx)));
+  r.delete('/api/reglas/feriados/:fecha', (ctx) => s.reglas.quitarFeriado(ctx.params.fecha, u(ctx)));
+  r.get('/api/reglas/parametros', () => s.reglas.parametros());
+  r.put('/api/reglas/parametros', (ctx) => s.reglas.guardarParametros(ctx.cuerpo, u(ctx)));
+  r.get('/api/reglas/motivos', () => s.reglas.reglasMotivo());
+  r.post('/api/reglas/motivos', (ctx) => s.reglas.guardarReglaMotivo(ctx.cuerpo, u(ctx)));
+  r.delete('/api/reglas/motivos/:id', (ctx) => s.reglas.quitarReglaMotivo(Number(ctx.params.id), u(ctx)));
+
+  // Importación
+  r.post('/api/importaciones/analizar', (ctx) => s.importacion.analizar(ctx.cuerpo));
+  r.post('/api/importaciones/aplicar', (ctx) => s.importacion.aplicar(ctx.cuerpo, u(ctx)));
+  r.get('/api/importaciones', () => s.importacion.historial());
+  r.get('/api/importaciones/cambios', (ctx) => s.importacion.cambios({ soloPendientes: ctx.consulta.pendientes === '1' }));
+  r.post('/api/importaciones/cambios/revisados', (ctx) => s.importacion.marcarCambiosRevisados(ctx.cuerpo.ids, u(ctx)));
+
+  // Asistencia
+  r.get('/api/asistencia/:dni', (ctx) => s.asistencia.deTrabajador(ctx.params.dni, ...rango(ctx)));
+  r.put('/api/asistencia/:dni/:fecha/ajuste', (ctx) => s.asistencia.guardarAjuste(ctx.params.dni, ctx.params.fecha, ctx.cuerpo, u(ctx)));
+  r.delete('/api/asistencia/:dni/:fecha/ajuste', (ctx) => s.asistencia.quitarAjuste(ctx.params.dni, ctx.params.fecha, u(ctx)));
+  r.get('/api/revisar', (ctx) => s.asistencia.porRevisar(...rango(ctx)));
+  r.get('/api/comparacion', (ctx) => s.asistencia.comparacion(...rango(ctx)));
+
+  // Incidencias, reportes y auditoría
+  r.get('/api/incidencias/motivos', (ctx) => s.incidencias.motivos(...rango(ctx)));
+  r.get('/api/incidencias/manuales', (ctx) => s.incidencias.marcasManuales(...rango(ctx)));
+  r.get('/api/inicio', (ctx) => s.reportes.inicio(...rango(ctx)));
+  r.get('/api/exportar/detalle.csv', async (ctx) => {
+    const [d, h] = rango(ctx);
+    enviarArchivo(ctx.res, `asistencia_${ctx.consulta.dni || 'todos'}_${d}_${h}.csv`, 'text/csv; charset=utf-8', await s.reportes.detalleCsv(d, h, ctx.consulta.dni));
+  });
+  r.get('/api/exportar/comparacion.csv', async (ctx) => {
+    const [d, h] = rango(ctx);
+    enviarArchivo(ctx.res, `comparacion_siga_${d}_${h}.csv`, 'text/csv; charset=utf-8', await s.reportes.comparacionCsv(d, h));
+  });
+  r.get('/api/auditoria', () => s.auditoria.listar());
+}

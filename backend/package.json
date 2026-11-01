@@ -1,0 +1,17 @@
+{
+  "name": "control-asistencia-greg-backend",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Backend del Sistema de Control Interno de Asistencia - GRED Lambayeque",
+  "type": "module",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "demo": "node src/servidor.js --demo",
+    "demo:reiniciar": "node src/servidor.js --demo --reiniciar",
+    "start": "node src/servidor.js",
+    "test": "node --test test/*.test.js"
+  },
+  "optionalDependencies": {
+    "mysql2": "^3.11.0"
+  }
+}

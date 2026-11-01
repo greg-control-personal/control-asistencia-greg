@@ -1,0 +1,50 @@
+[
+  {
+    "dni": "70000101",
+    "nombres": "ROJAS PAREDES LUCIA ELENA",
+    "grupo": "OFICINA",
+    "situacion": "NOMBRADO"
+  },
+  {
+    "dni": "70000102",
+    "nombres": "SALAZAR VEGA MARCO ANTONIO",
+    "grupo": "OFICINA",
+    "situacion": "CAS"
+  },
+  {
+    "dni": "70000103",
+    "nombres": "CHAVEZ LLONTOP ROSA MARIA",
+    "grupo": "OFICINA",
+    "situacion": "CAS INDETERMINADO"
+  },
+  {
+    "dni": "70000104",
+    "nombres": "GUEVARA SANTISTEBAN JORGE LUIS",
+    "grupo": "OFICINA",
+    "situacion": "DESTACADO"
+  },
+  {
+    "dni": "70000105",
+    "nombres": "MECHAN DIAZ KAREN PATRICIA",
+    "grupo": "OFICINA",
+    "situacion": "CAS TRANSITORIO"
+  },
+  {
+    "dni": "70000106",
+    "nombres": "CAPUÑAY ACOSTA PEDRO PABLO",
+    "grupo": "LIMPIEZA",
+    "situacion": "NOMBRADO"
+  },
+  {
+    "dni": "70000107",
+    "nombres": "SANTA CRUZ FIESTAS NELLY",
+    "grupo": "LIMPIEZA",
+    "situacion": "CAS"
+  },
+  {
+    "dni": "70000108",
+    "nombres": "TORRES CUMPA WALTER IVAN",
+    "grupo": "SEGURIDAD",
+    "situacion": "CONTRATADO (FUNCIONAMIENTO)"
+  }
+]
