@@ -1,6 +1,7 @@
 import { ahora, hoyLocal } from '../../tiempo.js';
 import crypto from 'node:crypto';
 import { ErrorHttp } from '../../http/enrutador.js';
+import { unirTramos, huecosEntre, estaCubierto } from './cobertura.js';
 import { calcularRango, rangoFechas, depurar, DIAS } from './motor.js';
 
 export const TIPOS_AJUSTE = ['JUSTIFICADO', 'FALTA CONFIRMADA', 'COMPENSACIÓN CONFIRMADA', 'NOTA'];
@@ -17,10 +18,13 @@ export function crearServicioAsistencia(db, reglas, auditoria) {
   async function calcular(trab, desdePedido, hastaPedido, ctxReglas) {
     const { grupos, ctx } = ctxReglas || await reglas.contexto();
     // Solo se calculan los días cubiertos por alguna importación: sin datos del SIGA no se puede decir que faltó.
-    const cob = await db.get('SELECT MIN(desde) AS d, MAX(hasta) AS h FROM importacion WHERE dni = ?', [trab.dni]);
-    const desde = cob?.d && cob.d > desdePedido ? cob.d : desdePedido;
-    const hasta = cob?.h && cob.h < hastaPedido ? cob.h : hastaPedido;
-    if (!cob?.h || desde > hasta) return { trabajador: trab, grupo: trab.grupo ? grupos.get(trab.grupo) : null, dias: [], totales: totalizar([]), cobertura: null };
+    // Tampoco los huecos entre dos importaciones (p. ej. enero y marzo sin febrero).
+    const tramos = unirTramos(await db.all('SELECT desde, hasta, realizada_en FROM importacion WHERE dni = ?', [trab.dni]));
+    const cobertura = tramos.length ? { desde: tramos[0].desde, hasta: tramos.at(-1).hasta, huecos: huecosEntre(tramos) } : null;
+    const cubierto = (f) => estaCubierto(tramos, f);
+    const desde = cobertura && cobertura.desde > desdePedido ? cobertura.desde : desdePedido;
+    const hasta = cobertura && cobertura.hasta < hastaPedido ? cobertura.hasta : hastaPedido;
+    if (!cobertura || desde > hasta) return { trabajador: trab, grupo: trab.grupo ? grupos.get(trab.grupo) : null, dias: [], totales: totalizar([]), cobertura };
     const grupo = trab.grupo ? grupos.get(trab.grupo) : null;
     const inicioLibro = `${desde.slice(0, 4)}-01-01`; // la compensación de fin de semana se acumula desde inicio de año
     const filas = await db.all('SELECT fecha, hora, manual, motivo FROM marcacion WHERE dni = ? AND fecha BETWEEN ? AND ? ORDER BY fecha, hora',
@@ -32,7 +36,7 @@ export function crearServicioAsistencia(db, reglas, auditoria) {
 
     let dias;
     if (!grupo || !grupo.calcula) {
-      dias = [...rangoFechas(desde, hasta)].map((f) => {
+      dias = [...rangoFechas(desde, hasta)].filter(cubierto).map((f) => {
         const ms = porFecha.get(f) || [];
         return { fecha: f, dia: DIAS[(new Date(`${f}T00:00:00Z`).getUTCDay() + 6) % 7], marcas: ms.map((m) => ({ hora: m.hora, manual: m.manual, motivo: m.motivo || '' })),
           rebotes: 0, manuales: ms.filter((m) => m.manual).length, motivos: [], estado: ms.length ? 'SIN CÁLCULO' : 'DESCANSO', revisar: false,
@@ -40,7 +44,7 @@ export function crearServicioAsistencia(db, reglas, auditoria) {
           observaciones: [grupo ? 'Grupo sin cálculo automático' : 'Trabajador sin grupo de control asignado'] };
       });
     } else {
-      dias = calcularRango(porFecha, grupo, ctx, inicioLibro < desde ? inicioLibro : desde, hasta).filter((d) => d.fecha >= desde);
+      dias = calcularRango(porFecha, grupo, ctx, inicioLibro < desde ? inicioLibro : desde, hasta, cubierto).filter((d) => d.fecha >= desde);
     }
     for (const d of dias) {
       const s = siga.get(d.fecha);
@@ -60,7 +64,7 @@ export function crearServicioAsistencia(db, reglas, auditoria) {
       else if (a.tipo === 'FALTA CONFIRMADA') { d.estado = 'FALTA'; d.deuda_min = grupo?.jornada_min ?? null; d.revisar = false; }
       else if (a.tipo === 'COMPENSACIÓN CONFIRMADA') { d.estado = 'COMPENSADO'; d.deuda_min = 0; d.revisar = false; }
     }
-    return { trabajador: trab, grupo, dias, totales: totalizar(dias), cobertura: { desde: cob.d, hasta: cob.h } };
+    return { trabajador: trab, grupo, dias, totales: totalizar(dias), cobertura };
   }
 
   function totalizar(dias) {

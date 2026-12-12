@@ -98,10 +98,14 @@ export function calcularDia(fecha, marcas, grupo, ctx) {
   return d;
 }
 
-/** Calcula todos los días del rango para un trabajador, aplicando la compensación de fin de semana. */
-export function calcularRango(marcasPorFecha, grupo, ctx, desde, hasta) {
+/**
+ * Calcula todos los días del rango para un trabajador, aplicando la compensación de fin de semana.
+ * cubierto(fecha) indica si hay datos importados de ese día; los que no, se omiten: no son faltas ni gastan compensaciones.
+ */
+export function calcularRango(marcasPorFecha, grupo, ctx, desde, hasta, cubierto = () => true) {
   const dias = []; let creditos = 0;
   for (const f of rangoFechas(desde, hasta)) {
+    if (!cubierto(f)) continue;
     const d = calcularDia(f, marcasPorFecha.get(f) || [], grupo, ctx);
     if (d.estado === 'DÍA A COMPENSAR') creditos++;
     else if (d.estado === 'SIN MARCAS' && creditos > 0 && grupo.fin_semana === 'COMPENSABLE') {

@@ -39,6 +39,7 @@ export default function Asistencia({ param: dni, consulta }) {
 function Mes({ datos, mes, desde, hasta, diaAbierto, abrir, cerrar, recargar }) {
   const { trabajador: t, grupo: g, dias, totales: tot, cobertura } = datos;
   const dia = dias.find((d) => d.fecha === diaAbierto);
+  const huecos = (cobertura?.huecos || []).filter((h) => h.desde <= hasta && h.hasta >= desde);
   return (
     <>
       <section className="ficha">
@@ -51,7 +52,7 @@ function Mes({ datos, mes, desde, hasta, diaAbierto, abrir, cerrar, recargar }) 
             : <><b>Sin grupo de control</b><a href={`#/personal?editar=${t.dni}`}>Asignar grupo</a></>}
         </div>
       </section>
-      {!dias.length ? <Vacio titulo={`No hay marcaciones importadas para ${nombreMes(mes)}.`}>{cobertura ? `Los datos importados van del ${fechaLarga(cobertura.desde)} al ${fechaLarga(cobertura.hasta)}.` : <a href="#/importar">Importar sus reportes del SIGA</a>}</Vacio> : (
+      {!dias.length ? <Vacio titulo={`No hay marcaciones importadas para ${nombreMes(mes)}.`}>{cobertura ? `Los datos importados van del ${fechaLarga(cobertura.desde)} al ${fechaLarga(cobertura.hasta)}${huecos.length ? ', pero falta este periodo' : ''}.` : <a href="#/importar">Importar sus reportes del SIGA</a>}</Vacio> : (
         <>
           <dl className="totales">
             <div><dt>Por recuperar</dt><dd>{horas(tot.deuda_min)}</dd><span>SIGA: {horas(tot.deuda_siga_min)}</span></div>
@@ -61,6 +62,7 @@ function Mes({ datos, mes, desde, hasta, diaAbierto, abrir, cerrar, recargar }) 
             {tot.compensable_min > 0 && <div><dt>Fines de semana trabajados</dt><dd>{tot.por_estado['DÍA A COMPENSAR'] || 0}</dd><span>{tot.por_estado['COMPENSADO (SUGERIDO)'] || 0} días libres sugeridos (cuenta desde enero)</span></div>}
           </dl>
           {cobertura && cobertura.hasta < hasta && <p className="nota">Datos importados hasta el {fechaLarga(cobertura.hasta)}. Los días siguientes aparecerán al importar un reporte más reciente.</p>}
+          {huecos.map((h) => <p className="nota" key={h.desde}>Del {fechaLarga(h.desde)} al {fechaLarga(h.hasta)} no hay reportes importados. Esos días no se muestran ni generan horas por recuperar. <a href="#/importar">Importar</a></p>)}
           <div className="tabla-mes" role="table" aria-label={`Días de ${nombreMes(mes)}`}>
             <div className="fila-mes cabecera" role="row">
               <span role="columnheader">Día</span><span role="columnheader" className="col-linea"><EscalaHoras /></span>

@@ -1,0 +1,81 @@
+Respaldo antes de actualizar la base: <temporal>\ca-av16e8\respaldos\asistencia_20261212_020045_antes-de-migrar.sqlite
+La base actual está dañada; se guarda una copia sin procesar.
+✔ los tramos importados se unen si se tocan y se cortan en el día de la importación (2.5963ms)
+✔ un mes sin importar entre dos importaciones no genera faltas ni deuda (34.5193ms)
+✔ los días sin importar no gastan la compensación de fin de semana (0.3418ms)
+✔ Semana Santa y los 16 feriados de cada año (0.366ms)
+✔ el esquema de la versión 1 está congelado (los cambios van en migraciones.js) (0.9374ms)
+✔ una base de la v0.2.0 se respalda y recibe los feriados que faltan sin perder los editados (34.8225ms)
+✔ un programa antiguo no abre una base más nueva (3.0087ms)
+✔ restaurar devuelve exactamente lo que tenía el respaldo, aunque el sistema se haya cortado de golpe (81.8956ms)
+✔ no se restaura si el sistema está abierto ni si la copia está dañada (27.2339ms)
+✔ se puede restaurar aunque la base actual esté dañada (34.8713ms)
+✔ CARPETA_DATOS relativa se entiende desde config.env, también con tildes y ñ (3.1111ms)
+✔ cli: crear-usuario guarda la contraseña escrita y restaurar pide confirmación (981.4718ms)
+✔ lee los tres formatos del SIGA y corrige tildes dañadas (15.527ms)
+✔ importar dos veces lo mismo no duplica ni registra cambios falsos (26.7993ms)
+✔ detecta marcas que desaparecieron del SIGA y agrega al trabajador nuevo como pendiente (32.5338ms)
+✔ un ajuste queda desactualizado si las marcas del día cambian (34.5695ms)
+✔ solo se calculan los días cubiertos por una importación (6.7601ms)
+✔ día normal de oficina: descuenta el refrigerio no marcado (1.932ms)
+✔ tardanza fuera de la tolerancia se cuenta desde la hora de entrada (0.3ms)
+✔ las salidas intermedias se descuentan (pares entrada-salida) (0.1898ms)
+✔ marcas impares o más de 6 quedan por revisar y no se calculan (0.287ms)
+✔ los rebotes del biométrico cuentan como una sola marca (0.2122ms)
+✔ vacaciones registradas como marca manual no generan deuda (0.3192ms)
+✔ los feriados no generan deuda (0.1807ms)
+✔ limpieza: el sábado trabajado compensa el siguiente día laborable sin marcas (1.5826ms)
+✔ los motivos se clasifican sin importar tildes ni mayúsculas (0.3012ms)
+✔ la configuración de oficina se lee de un archivo externo y los datos quedan fuera del programa (5.5778ms)
+✔ las migraciones se aplican una sola vez (6.725ms)
+✔ respaldo y copia anonimizada sin DNI ni nombres reales (134.8324ms)
+ℹ tests 29
+ℹ suites 0
+ℹ pass 29
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1369.6333
+ℹ start of coverage report
+ℹ --------------------------------------------------------------------------------------
+ℹ file              | line % | branch % | funcs % | uncovered lines
+ℹ --------------------------------------------------------------------------------------
+ℹ src               |        |          |         | 
+ℹ  anonimizar.js    | 100.00 |    89.47 |   80.00 | 
+ℹ  cli.js           |  84.00 |    57.14 |   71.43 | 51-52 74-82 85-87 91-92
+ℹ  config.js        | 100.00 |    69.23 |  100.00 | 
+ℹ  db               |        |          |         | 
+ℹ   esquema.js      | 100.00 |    83.33 |   80.00 | 
+ℹ   index.js        |  92.31 |    50.00 |  100.00 | 12
+ℹ   migraciones.js  | 100.00 |    82.35 |  100.00 | 
+ℹ   mysql.js        |  12.50 |   100.00 |    0.00 | 5-32
+ℹ   preparar.js     | 100.00 |   100.00 |  100.00 | 
+ℹ   sqlite.js       | 100.00 |    90.91 |  100.00 | 
+ℹ  feriados.js      | 100.00 |   100.00 |  100.00 | 
+ℹ  http             |        |          |         | 
+ℹ   enrutador.js    |  21.62 |   100.00 |   16.67 | 11-48 50-55 58-60 63-65 67-74
+ℹ  modulos          |        |          |         | 
+ℹ   asistencia      |        |          |         | 
+ℹ    cobertura.js   | 100.00 |   100.00 |  100.00 | 
+ℹ    motor.js       | 100.00 |    94.87 |  100.00 | 
+ℹ    servicio.js    |  84.29 |    70.49 |   71.43 | 39-45 107-108 123-129 132-137
+ℹ   auditoria       |        |          |         | 
+ℹ    servicio.js    |  91.67 |    60.00 |   66.67 | 9
+ℹ   importacion     |        |          |         | 
+ℹ    lectorSiga.js  |  89.01 |    82.22 |   94.44 | 81-90
+ℹ    servicio.js    |  86.09 |    73.58 |   75.86 | 36-41 89-92 103 106-108 111-112
+ℹ   personal        |        |          |         | 
+ℹ    servicio.js    |  82.50 |    66.67 |   60.00 | 9-12 15-17
+ℹ   reglas          |        |          |         | 
+ℹ    servicio.js    |  51.90 |    82.35 |   66.67 | 14-29 33-36 39-40 47-52 56-63 66-67
+ℹ   seguridad       |        |          |         | 
+ℹ    servicio.js    |  60.38 |    60.00 |   71.43 | 17-33 47-50
+ℹ  respaldo.js      |  59.38 |    66.67 |   75.00 | 20-32
+ℹ  restaurar.js     |  95.29 |    76.92 |   87.50 | 80-83
+ℹ  semilla.js       | 100.00 |   100.00 |  100.00 | 
+ℹ  tiempo.js        | 100.00 |   100.00 |   66.67 | 
+ℹ --------------------------------------------------------------------------------------
+ℹ all files         |  81.95 |    80.12 |   79.91 | 
+ℹ --------------------------------------------------------------------------------------
+ℹ end of coverage report

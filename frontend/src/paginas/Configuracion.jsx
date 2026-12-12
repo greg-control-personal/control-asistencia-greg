@@ -83,7 +83,7 @@ function Feriados() {
   const quitar = async (fecha) => { await api.del(`/api/reglas/feriados/${fecha}`); avisar('Feriado quitado'); recargar(); };
   return (
     <>
-      <p className="intro">Feriados nacionales 2026 según el calendario oficial. Agregue aquí los días no laborables del sector público que decrete el Gobierno.</p>
+      <p className="intro">Feriados nacionales de 2025 a 2027 según la ley vigente. Agregue aquí los días no laborables del sector público que decrete el Gobierno, y corrija los de 2027 si cambia la norma.</p>
       <form className="fila-campos" onSubmit={agregar}>
         <Campo etiqueta="Fecha" ancho="11rem"><input type="date" value={f.fecha} onChange={(e) => setF({ ...f, fecha: e.target.value })} required /></Campo>
         <Campo etiqueta="Descripción" ancho="22rem"><input value={f.descripcion} onChange={(e) => setF({ ...f, descripcion: e.target.value })} required /></Campo>

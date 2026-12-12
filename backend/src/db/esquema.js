@@ -1,3 +1,4 @@
+// CONGELADO: es la versión 1. Los cambios nuevos van en migraciones.js (ver ahí el motivo).
 // Esquema único, traducido a SQLite (modo demo/desarrollo) y a MySQL 8 (oficina).
 // Tipos lógicos: id (autoincremental), txt(n), texto, ent, dec, fecha (YYYY-MM-DD), hora (HH:MM:SS), ts (fecha y hora ISO)
 export const TABLAS = {

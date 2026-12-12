@@ -7,9 +7,13 @@ export const VERSION = JSON.parse(fs.readFileSync(path.join(RAIZ, 'package.json'
 
 function leerEnv(ruta) {
   if (!ruta || !fs.existsSync(ruta)) return {};
-  return Object.fromEntries(fs.readFileSync(ruta, 'utf8').split(/\r?\n/)
+  const env = Object.fromEntries(fs.readFileSync(ruta, 'utf8').split(/\r?\n/)
     .filter((l) => l.trim() && !l.trim().startsWith('#') && l.includes('='))
     .map((l) => { const i = l.indexOf('='); return [l.slice(0, i).trim(), l.slice(i + 1).trim()]; }));
+  // Una ruta relativa se entiende desde la carpeta del archivo. El instalador escribe CARPETA_DATOS=datos: así no hay que
+  // guardar la ruta completa, que cmd.exe graba con otra codificación y se dañaba si tenía tildes o ñ.
+  if (env.CARPETA_DATOS) env.CARPETA_DATOS = path.resolve(path.dirname(path.resolve(ruta)), env.CARPETA_DATOS);
+  return env;
 }
 
 /**

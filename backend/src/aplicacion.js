@@ -1,8 +1,7 @@
 // Arma la aplicación: base de datos, servicios de cada módulo y rutas.
 import http from 'node:http';
 import { abrirBD } from './db/index.js';
-import { sembrar } from './semilla.js';
-import { aplicarMigraciones } from './db/migraciones.js';
+import { prepararBase } from './db/preparar.js';
 import { crearEnrutador } from './http/enrutador.js';
 import { crearSesiones, crearServicioSeguridad } from './modulos/seguridad/servicio.js';
 import { crearServicioAuditoria } from './modulos/auditoria/servicio.js';
@@ -16,9 +15,8 @@ import { registrarRutas } from './rutas.js';
 
 export async function crearAplicacion(cfg) {
   const db = await abrirBD(cfg);
-  const migradas = await aplicarMigraciones(db);
+  const migradas = await prepararBase(db, cfg);
   if (migradas.length) console.log('Base de datos actualizada a la versión de esquema', migradas.at(-1));
-  await sembrar(db);
   const auditoria = crearServicioAuditoria(db);
   const reglas = crearServicioReglas(db, auditoria);
   const personal = crearServicioPersonal(db, auditoria);

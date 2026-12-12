@@ -39,8 +39,9 @@ que investigar un problema, sale únicamente una copia anonimizada.
 Sin GitHub Actions, el mismo paquete se arma a mano:
 ```bash
 cd frontend && npm run build
-cd ../backend && node scripts/empaquetar.js
+cd ../backend && npm run empaquetar
 ```
+Para PCs sin Node.js ni permisos, en Windows se agrega `-- --con-node`: el paquete lleva su propio `node.exe`.
 
 ## 3. Cómo queda instalado
 
@@ -54,7 +55,7 @@ C:\ControlAsistencia\
   config.env        configuración de esta PC                       ← nunca lo toca una actualización
 ```
 
-**Primera instalación** (en la sesión de Windows de la Srta.): descomprimir el paquete y abrir `instalar.bat`. El instalador:
+**Primera instalación** (en la sesión de Windows de la Srta.): descomprimir **todo** el paquete y abrir `instalar.bat` desde esa carpeta, no desde dentro del ZIP ni desde el repositorio. El instalador:
 1. Copia el programa.
 2. Crea `config.env`.
 3. Pide crear el usuario de la Srta.
@@ -63,18 +64,26 @@ C:\ControlAsistencia\
 6. Abre el sistema.
 
 **Actualizar:** descomprimir la versión nueva y abrir `actualizar.bat`. El script:
-1. Detiene el sistema.
-2. **Respalda la base**.
-3. Guarda la versión actual en `app-anterior`.
-4. Copia la nueva versión.
-5. Vuelve a iniciar el sistema.
+1. Comprueba que el paquete esté completo y copia la versión nueva aparte. Si algo falla, la instalación no se toca.
+2. Detiene el sistema.
+3. **Respalda la base**.
+4. Guarda la versión actual en `app-anterior` y coloca la nueva.
+5. Inicia el sistema y comprueba que responda.
 
 Si la nueva versión trae cambios en la base de datos, se aplican solos al iniciar (migraciones).
 
 **Revertir:** `herramientas\revertir.bat` vuelve a `app-anterior`. Si esa versión había cambiado la base de datos, además
-hay que restaurar el respaldo `antes-de-actualizar`:
-1. Detener el sistema.
-2. Copiar ese respaldo sobre `datos\asistencia.sqlite`.
+hay que restaurar el respaldo `antes-de-actualizar`.
+
+**Restaurar un respaldo:** `herramientas\restaurar.bat`. El script:
+1. Detiene el sistema y muestra la lista de respaldos.
+2. Comprueba que la copia elegida esté sana y pide escribir `SI`.
+3. Guarda la base actual como `antes-de-restaurar`, para poder deshacer.
+4. Coloca el respaldo, verifica que tenga las mismas marcas y lo anota en la auditoría.
+5. Vuelve a iniciar el sistema.
+
+**No copie el archivo a mano sobre `asistencia.sqlite`.** Si el sistema se cerró de golpe quedan los archivos `-wal` y `-shm`, y
+SQLite vuelve a aplicar los cambios viejos sobre el respaldo sin avisar ([ADR-008](decisiones/ADR-008-restauracion-y-migraciones.md)).
 
 ## 4. Inicio automático, acceso y nombre
 
@@ -110,6 +119,8 @@ En producción se usa **SQLite**: toda la base es un solo archivo, `datos\asiste
 |---|---|---|
 | Diario automático | Al iniciar y cada 3 h, si no hay uno del día. Se conservan 30 | `datos\respaldos\` |
 | Antes de actualizar | Lo hace `actualizar.bat` | `datos\respaldos\` |
+| Antes de cambiar la estructura de la base | Automático al iniciar una versión nueva | `datos\respaldos\` |
+| Antes de restaurar | Lo hace `restaurar.bat` | `datos\respaldos\` |
 | Manual | `herramientas\respaldar.bat` | `datos\respaldos\` |
 | **Fuera de la PC** | Semanal | USB del área o carpeta de red **autorizada por TI**. En USB, comprimido con contraseña (7-Zip, AES-256) |
 

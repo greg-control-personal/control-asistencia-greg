@@ -1,4 +1,6 @@
-// Datos iniciales: grupos de control, feriados 2026, catálogo de motivos y parámetros.
+import { feriadosNacionales, agregarFeriados } from './feriados.js';
+
+// Datos iniciales: grupos de control, feriados, catálogo de motivos y parámetros.
 // Los valores marcados como provisionales deben validarse con la responsable del área.
 export const GRUPOS = [
   { codigo: 'OFICINA', descripcion: 'Personal administrativo de oficinas', entrada: '07:30', salida: '16:30', jornada_min: 480, tolerancia_min: 5,
@@ -12,14 +14,7 @@ export const GRUPOS = [
     provisional: 'Fuera de alcance: requiere programación de turnos. Solo se muestran sus marcas.' },
 ];
 
-// Fuente: La República, "Feriados 2026 en Perú: calendario oficial" (26/12/2025)
-export const FERIADOS_2026 = [
-  ['2026-01-01', 'Año Nuevo'], ['2026-04-02', 'Jueves Santo'], ['2026-04-03', 'Viernes Santo'], ['2026-05-01', 'Día del Trabajo'],
-  ['2026-06-07', 'Batalla de Arica y Día de la Bandera'], ['2026-06-29', 'San Pedro y San Pablo'], ['2026-07-23', 'Día de la Fuerza Aérea del Perú'],
-  ['2026-07-28', 'Fiestas Patrias'], ['2026-07-29', 'Fiestas Patrias'], ['2026-08-06', 'Batalla de Junín'], ['2026-08-30', 'Santa Rosa de Lima'],
-  ['2026-10-08', 'Combate de Angamos'], ['2026-11-01', 'Día de Todos los Santos'], ['2026-12-08', 'Inmaculada Concepción'],
-  ['2026-12-09', 'Batalla de Ayacucho'], ['2026-12-25', 'Navidad'],
-];
+export const FERIADOS_2026 = feriadosNacionales(2026);
 
 export const MOTIVOS = [
   ['vacacion', 'VACACIONES', 1], ['descanso medico', 'DESCANSO MÉDICO', 1], ['medic', 'DESCANSO MÉDICO', 1],
@@ -35,7 +30,7 @@ export async function sembrar(db) {
       const cols = Object.keys(g);
       await t.run(`INSERT INTO grupo_control (${cols.join(', ')}) VALUES (${cols.map(() => '?').join(', ')})`, Object.values(g));
     }
-    for (const [f, d] of FERIADOS_2026) await t.run('INSERT INTO feriado (fecha, descripcion) VALUES (?, ?)', [f, d]);
+    await agregarFeriados(t, [2025, 2026, 2027]);
     let i = 0;
     for (const [p, c, j] of MOTIVOS) await t.run('INSERT INTO motivo_regla (palabra, categoria, justifica_dia, orden) VALUES (?, ?, ?, ?)', [p, c, j, i++]);
     await t.run('INSERT INTO parametro (clave, valor) VALUES (?, ?)', ['rebote_segundos', '60']);

@@ -1,22 +1,38 @@
 // Migraciones del esquema. Cada versión se aplica una sola vez y queda registrada en esquema_version.
-import { ahora, hoyLocal } from '../tiempo.js';
-// Para cambiar la estructura de la base en una versión futura: agregar un elemento al final, nunca editar los anteriores.
+// Reglas para cambiar la base:
+//   1. Agregar un elemento al final. Nunca editar ni quitar los anteriores.
+//   2. No tocar esquema.js: describe la versión 1 y está congelado. Si se edita, las instalaciones nuevas fallan, porque
+//      la migración 1 crearía la columna y la siguiente intentaría agregarla otra vez. Hay una prueba que lo vigila.
+import { ahora } from '../tiempo.js';
+import { agregarFeriados } from '../feriados.js';
+
 export const MIGRACIONES = [
   { version: 1, descripcion: 'Esquema inicial (v0.1)', aplicar: (db) => db.crearEsquema() },
-  // { version: 2, descripcion: 'Horarios especiales por trabajador', aplicar: async (db) => { await db.run('CREATE TABLE ...'); } },
+  { version: 2, descripcion: 'Feriados nacionales de 2025 y 2027', aplicar: (db) => agregarFeriados(db, [2025, 2027]) },
 ];
+export const VERSION_ESQUEMA = MIGRACIONES.at(-1).version;
 
 export async function aplicarMigraciones(db) {
   await db.run('CREATE TABLE IF NOT EXISTS esquema_version (version INT PRIMARY KEY, descripcion VARCHAR(200), aplicada_en VARCHAR(19))');
   const hechas = new Set((await db.all('SELECT version FROM esquema_version')).map((r) => Number(r.version)));
+  const mayor = Math.max(0, ...hechas);
+  if (mayor > VERSION_ESQUEMA) {
+    throw new Error(`La base de datos es de una versión más nueva del programa (esquema ${mayor}; este programa llega al ${VERSION_ESQUEMA}). Actualice el programa o restaure un respaldo anterior.`);
+  }
   const aplicadas = [];
   for (const m of MIGRACIONES) {
     if (hechas.has(m.version)) continue;
-    await m.aplicar(db);
-    await db.run('INSERT INTO esquema_version (version, descripcion, aplicada_en) VALUES (?, ?, ?)',
-      [m.version, m.descripcion, ahora()]);
+    const paso = async (t) => {
+      await m.aplicar(t);
+      await t.run('INSERT INTO esquema_version (version, descripcion, aplicada_en) VALUES (?, ?, ?)', [m.version, m.descripcion, ahora()]);
+    };
+    // En SQLite cada migración es una transacción: si falla a la mitad, la base queda como estaba.
+    if (db.dialecto === 'sqlite') await db.tx(paso); else await paso(db);
     aplicadas.push(m.version);
   }
   return aplicadas;
 }
-export const versionEsquema = async (db) => Number((await db.get('SELECT MAX(version) AS v FROM esquema_version'))?.v || 0);
+
+export async function versionEsquema(db) {
+  try { return Number((await db.get('SELECT MAX(version) AS v FROM esquema_version'))?.v || 0); } catch { return 0; }
+}

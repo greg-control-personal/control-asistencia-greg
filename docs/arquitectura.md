@@ -83,10 +83,13 @@ backend/src/
   servidor.js           arranque (modo demo u oficina)
   aplicacion.js         une base de datos, servicios y rutas
   rutas.js              API REST (/api/...)
-  db/                   esquema único + adaptadores SQLite y MySQL
+  db/                   esquema v1 (congelado), migraciones, preparación y adaptadores SQLite y MySQL
+  restaurar.js          vuelve a un respaldo, con verificación y posibilidad de deshacer
+  feriados.js           feriados nacionales por año, con Semana Santa calculada
   modulos/<módulo>/     servicio.js de cada módulo (lógica de negocio)
   modulos/asistencia/motor.js   cálculo diario (funciones puras, con pruebas)
 frontend/src/paginas/   una pantalla por sección
 ```
 El cálculo no se guarda: se hace al consultar, a partir de las marcas y las reglas vigentes, por lo que cambiar una regla
-actualiza todos los días al instante. Solo se calculan los días cubiertos por alguna importación.
+actualiza todos los días al instante. Solo se calculan los días cubiertos por alguna importación (`modulos/asistencia/cobertura.js`);
+los periodos sin importar entre dos reportes se omiten y la pantalla lo avisa.

@@ -3,6 +3,10 @@
 Contrasta el código con `CLAUDE.md`, `docs/` y lo declarado en el IQ03. No se cambió código ni se usaron datos reales.
 Evidencias: [`docs/evidencias/2026-12-12-auditoria/`](evidencias/2026-12-12-auditoria/). Diagramas: [`docs/arquitectura/`](arquitectura/README.md).
 
+> **Actualización del mismo día (v0.3.0, rama `fix/correcciones-base`):** H1, H2, H3, H4, H7, H8 y H9 están corregidos y probados.
+> Siguen pendientes H5 (anonimización) y H6 (auditoría con hash). Este documento conserva el diagnóstico original.
+> La versión explicada en lenguaje sencillo está en `Estado-del-sistema-y-mejoras.docx`.
+
 ## Resumen
 
 - El sistema funciona: 17 de 17 pruebas pasan y el paquete v0.2.0 se instala bien si se usa completo.

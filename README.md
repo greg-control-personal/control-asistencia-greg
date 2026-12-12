@@ -53,7 +53,7 @@ prototipos/     Prueba de concepto inicial en Python
 
 ## Desarrollo
 ```bash
-cd backend && npm test                 # 17 pruebas: lector del SIGA, motor, importación, ajustes, respaldos, anonimización
+cd backend && npm test                 # 29 pruebas: lector del SIGA, motor, importación, ajustes, respaldos, restauración, migraciones
 cd frontend && npm install && npm run dev   # recompila la interfaz al guardar; en otra terminal: cd backend && npm run demo
 ```
 Flujo de trabajo con Git y tablero Kanban: [CONTRIBUTING.md](CONTRIBUTING.md).

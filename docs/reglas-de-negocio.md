@@ -17,6 +17,7 @@ Estado: **Confirmada** (dicha por la responsable) · **Provisional** (supuesto d
 | RN11 | Refrigerio de 1 h (normalmente 13:00–14:00); unos lo marcan y otros no. Cómo descontarlo y con qué margen. | Pendiente |
 | RN12 | Trabajadores que almuerzan dentro de la jornada y salen una hora antes: horario especial por trabajador. | Pendiente |
 | RN13 | Vacaciones, descanso médico y permisos registrados en el SIGA como marca manual no generan horas por recuperar. | Provisional |
-| RN14 | Los feriados y días no laborables del sector público no generan horas por recuperar. | Provisional |
+| RN14 | Los feriados y días no laborables del sector público no generan horas por recuperar. Se cargan los feriados nacionales de 2025 a 2027 según la ley vigente; los días no laborables que decreta el Gobierno se agregan a mano. | Provisional |
 | RN15 | Los motivos de marcas manuales se clasifican en un catálogo (VACACIONES, FALLA DEL BIOMÉTRICO, DESCANSO MÉDICO…). | Propuesta |
 | RN16 | Solo la responsable del área accede al sistema. | Confirmada |
+| RN17 | Un día que ninguna importación cubre no se calcula: no es falta ni genera horas por recuperar. Incluye los periodos sin importar entre dos reportes. | Propuesta |

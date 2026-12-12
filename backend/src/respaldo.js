@@ -6,7 +6,7 @@ import path from 'node:path';
 const marca = () => ahora().replace(/[-:]/g, '').replace(' ', '_');
 
 export async function respaldar(db, cfg, motivo = 'manual') {
-  if (db.dialecto !== 'sqlite') throw new Error('Con MySQL use el script respaldar-mysql.bat (mysqldump).');
+  if (db.dialecto !== 'sqlite') throw new Error('Con MySQL use mysqldump (ver docs/despliegue.md).');
   fs.mkdirSync(cfg.respaldos, { recursive: true });
   const destino = path.join(cfg.respaldos, `asistencia_${marca()}_${motivo}.sqlite`);
   await db.respaldarEn(destino);

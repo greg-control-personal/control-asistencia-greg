@@ -1,0 +1,7 @@
+# Los scripts de Windows se guardan siempre con fin de linea CRLF, tambien cuando el paquete se arma en Linux (GitHub Actions)
+*.bat text eol=crlf
+*.vbs text eol=crlf
+*.plantilla text eol=crlf
+*.xls -text
+*.zip binary
+*.png binary
