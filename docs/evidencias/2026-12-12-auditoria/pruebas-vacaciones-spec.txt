@@ -1,0 +1,50 @@
+▶ Cómputo de días de un goce
+  ✔ un bloque largo cuenta días calendario (lunes 06 a jueves 16 de julio = 11) (2.1563ms)
+  ✔ los feriados dentro del goce también se cuentan (27 jul – 02 ago = 7 días, 3 hábiles) (0.2934ms)
+  ✔ SERVIR: jueves + viernes suman también sábado y domingo (4 días) (0.6501ms)
+  ✔ registrar "jue 14, vie 15, sáb 16 y dom 17" como rango da lo mismo (4 días) (0.153ms)
+  ✔ un viernes suelto cuesta 3 días (0.1258ms)
+  ✔ un lunes suelto cuesta 1 día (la regla solo mira el viernes) (0.0914ms)
+  ✔ viernes y lunes pedidos por separado cuestan lo mismo que el puente completo (4) (0.1328ms)
+  ✔ HUECO DE LA REGLA: jueves y lunes por separado cuestan 2 y el fin de semana queda libre (0.1115ms)
+  ✔ medio día cuenta 0.5 (0.1303ms)
+  ✔ fechas invertidas se rechazan (0.3427ms)
+  ✔ medio día de viernes: ¿arrastra el sábado y el domingo? (parámetro finDeSemanaEnMedioDia) (0.1047ms) # TODO
+  ✔ goce que termina el jueves anterior a un viernes feriado: ¿se suma el fin de semana largo? (0.0423ms) # TODO
+  ✔ "permiso a cuenta de vacaciones" descuenta igual que vacaciones (0.0362ms) # TODO
+✔ Cómputo de días de un goce (6.6353ms)
+▶ Regla del viernes en bloques largos (DISCREPANCIA a resolver)
+  ✔ caso A con la configuración por defecto: 13–31 oct 2025 (termina viernes) = 19, como el Excel (0.1314ms)
+  ✔ el mismo goce con la lectura literal de SERVIR ("siempre") daría 21 (0.1213ms)
+✔ Regla del viernes en bloques largos (DISCREPANCIA a resolver) (0.358ms)
+▶ Cuenta de un trabajador
+  ✔ caso A (ficticio): 19 + 11 = 30 en el periodo 2024-2025, saldo 0, sin alertas (9.1962ms)
+  ✔ caso A con la regla "siempre": avisa que los días declarados no coinciden y que se pasa del tope (0.2681ms)
+  ✔ caso B (ficticio): 1 + 4 + 1 = 6, saldo 24, 4 días hábiles en fracciones (0.1563ms)
+  ✔ días declarados mal sumados (olvidaron el fin de semana) generan alerta (0.0939ms)
+  ✔ más de 30 días en un periodo genera TOPE_EXCEDIDO (0.1995ms)
+  ✔ más de 7 días hábiles en fracciones genera FRACCIONAMIENTO_EXCEDIDO (0.1444ms)
+  ✔ dos expedientes que cubren el mismo día generan SOLAPAMIENTO (0.1047ms)
+  ✔ sin periodo indicado, el goce va al periodo más antiguo con saldo (0.2093ms)
+  ✔ goce que cruza dos periodos: ¿se parte o va completo al primero? (0.0353ms) # TODO
+  ✔ regímenes 276, 728 y CAS: ¿mismas reglas? (0.0208ms) # TODO
+✔ Cuenta de un trabajador (10.6419ms)
+▶ Periodos desde la fecha de ingreso
+  ✔ cada año de servicio es un periodo y el derecho se genera al cumplirlo (0.2386ms)
+  ✔ gozar antes de generar el derecho se marca como ADELANTO (0.1966ms)
+  ✔ al cierre de año distingue saldo por gozar y saldo acumulado por más de un año (0.247ms)
+  ✔ confirmar si el periodo se cuenta desde la fecha de ingreso o por año calendario y cómo se etiqueta (0.0324ms) # TODO
+✔ Periodos desde la fecha de ingreso (0.8618ms)
+▶ Conciliación con el SIGA
+  ✔ dos semanas de vacaciones en el SIGA sin expediente forman un solo bloque propuesto (0.5031ms)
+  ✔ un día del expediente en el que el trabajador marcó asistencia genera alerta (0.1688ms)
+  ✔ un día hábil sin vacaciones entre dos bloques sí los separa (0.0653ms)
+✔ Conciliación con el SIGA (0.8385ms)
+ℹ tests 32
+ℹ suites 5
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 6
+ℹ duration_ms 110.303

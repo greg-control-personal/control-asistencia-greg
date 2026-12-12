@@ -1,0 +1,91 @@
+# Secuencias
+
+## Importación de reportes del SIGA
+
+```mermaid
+sequenceDiagram
+  actor R as Responsable
+  participant UI as Interfaz
+  participant IMP as importacion
+  participant L as lectorSiga
+  participant BD as SQLite
+  participant AUD as auditoria
+
+  R->>UI: arrastra los .xls e indica desde / hasta
+  UI->>IMP: POST /api/importaciones/analizar
+  IMP->>L: leer cada archivo
+  L-->>IMP: tipo (MARCACIONES, HORAS o DETALLE), marcas y días SIGA
+  IMP->>BD: marcas ya guardadas en ese rango
+  IMP-->>UI: diferencias por trabajador (no escribe nada)
+  R->>UI: confirma
+  UI->>IMP: POST /api/importaciones/aplicar
+  Note over IMP,BD: una sola transacción para todo el lote
+  loop por archivo (MARCACIONES y DETALLE antes que HORAS) y trabajador
+    IMP->>BD: si el DNI es nuevo, lo crea como PENDIENTE
+    IMP->>BD: INSERT importacion
+    IMP->>BD: INSERT cambio_importacion (agregadas y eliminadas)
+    opt HORAS solo aporta marcas si no hay otro reporte
+      IMP->>BD: DELETE e INSERT de marcas del rango
+    end
+    IMP->>BD: reemplaza dia_siga
+  end
+  IMP->>AUD: IMPORTACION_SIGA (fuera de la transacción)
+  IMP-->>UI: resumen por trabajador
+```
+
+## Cálculo de la asistencia
+
+```mermaid
+sequenceDiagram
+  actor R as Responsable
+  participant UI as Interfaz
+  participant ASI as asistencia/servicio
+  participant REG as reglas
+  participant BD as SQLite
+  participant M as motor.js (puro)
+
+  R->>UI: abre el mes de un trabajador
+  UI->>ASI: GET /api/asistencia/:dni?desde&hasta
+  ASI->>REG: contexto (grupos, feriados, motivos, parámetros)
+  ASI->>BD: cobertura = MIN(desde) y MAX(hasta) de sus importaciones
+  alt sin importaciones en el rango
+    ASI-->>UI: sin días
+  else con cobertura
+    ASI->>BD: marcas, dia_siga y ajuste_dia
+    alt el grupo calcula
+      ASI->>M: calcularRango desde el 1 de enero (créditos de fin de semana)
+      M->>M: por día: depurar, justificar, feriado, pares, refrigerio, deuda
+      M-->>ASI: días con estado, deuda y observaciones
+    else sin grupo o SEGURIDAD
+      ASI->>ASI: solo muestra las marcas (SIN CÁLCULO)
+    end
+    loop cada día con ajuste
+      alt la firma de las marcas coincide
+        ASI->>ASI: aplica el ajuste
+      else cambiaron las marcas
+        ASI->>ASI: ajuste desactualizado, vuelve a revisión
+      end
+    end
+    ASI-->>UI: días, totales y comparación con el SIGA
+  end
+```
+
+### Orden de decisión para un día (`calcularDia`)
+
+```mermaid
+flowchart TD
+  A["Marcas del día"] --> B["Depurar rebotes de 60 s o menos"]
+  B --> C{"¿Motivo que justifica<br/>el día?"}
+  C -- sí --> C1["VACACIONES, DESCANSO MÉDICO,<br/>PERMISO o LICENCIA: deuda 0"]
+  C -- no --> D{"¿Feriado?"}
+  D -- sí --> D1["FERIADO: deuda 0"]
+  D -- no --> E{"¿Hay marcas?"}
+  E -- "no, laborable" --> E1["SIN MARCAS: debe la jornada<br/>o COMPENSADO (SUGERIDO)"]
+  E -- "no, no laborable" --> E2["DESCANSO"]
+  E -- sí --> F{"¿Impares o más de 6?"}
+  F -- sí --> F1["A REVISAR: no se calcula"]
+  F -- no --> G["Sumar pares entrada-salida<br/>y restar el refrigerio no marcado"]
+  G --> H{"¿Laborable?"}
+  H -- sí --> H1["NORMAL o CON OBSERVACIÓN"]
+  H -- no --> H2["DÍA A COMPENSAR o<br/>TRABAJO EN DÍA NO LABORABLE"]
+```

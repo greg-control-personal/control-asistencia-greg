@@ -1,0 +1,20 @@
+1. Febrero NO importado -> 28 días, {"DESCANSO":8,"SIN MARCAS":20} deuda h: 160
+2. Feriados por año: [{"a":"2026","n":16}]
+3. Copia "anonimizada": {"dni":"90000001","motivo":"Permiso de Marco Salazar, cita en oncologia"} {"nombres":"TRABAJADOR 001","unidad":"UNIDAD FICTICIA"}
+4. Auditoría tras UPDATE y DELETE directos: X3:{} | X2:alterado
+5a. con -wal viejo -> integridad: ok | marcas: 388 (el respaldo tenía 0)
+5b. sin -wal -> integridad: ok | marcas: 0 (el respaldo tenía 0)
+6. Marcas: 3149 | importar 16 archivos 121 ms | comparar 29 ms
+    FERIADO                      días   83 | SIGA h   552.0 | propia h     0.0
+    A REVISAR                    días   58 | SIGA h   280.0 | propia h     0.0
+    SIN MARCAS                   días   31 | SIGA h   248.0 | propia h   248.0
+    VACACIONES                   días   38 | SIGA h   240.0 | propia h     0.0
+    COMPENSADO (SUGERIDO)        días   12 | SIGA h    96.0 | propia h     0.0
+    DESCANSO MÉDICO              días    3 | SIGA h    24.0 | propia h     0.0
+    CON OBSERVACIÓN              días  197 | SIGA h     1.6 | propia h    22.6
+    NORMAL                       días 1049 | SIGA h     0.0 | propia h     0.0
+    DESCANSO                     días  538 | SIGA h     0.0 | propia h     0.0
+    DÍA A COMPENSAR              días   14 | SIGA h     0.0 | propia h     0.0
+    TOTAL SIGA 1441.6 propia 270.6
+    marcas manuales por categoría en agosto, limpieza con vacaciones: 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28
+7. Base nueva: migración 2 con ADD COLUMN -> duplicate column name: fecha_ingreso

@@ -1,0 +1,60 @@
+✔ lee los tres formatos del SIGA y corrige tildes dañadas (12.1329ms)
+✔ importar dos veces lo mismo no duplica ni registra cambios falsos (22.8509ms)
+✔ detecta marcas que desaparecieron del SIGA y agrega al trabajador nuevo como pendiente (36.4211ms)
+✔ un ajuste queda desactualizado si las marcas del día cambian (28.5771ms)
+✔ solo se calculan los días cubiertos por una importación (6.2525ms)
+✔ día normal de oficina: descuenta el refrigerio no marcado (2.5293ms)
+✔ tardanza fuera de la tolerancia se cuenta desde la hora de entrada (0.3501ms)
+✔ las salidas intermedias se descuentan (pares entrada-salida) (0.2215ms)
+✔ marcas impares o más de 6 quedan por revisar y no se calculan (0.3227ms)
+✔ los rebotes del biométrico cuentan como una sola marca (0.1767ms)
+✔ vacaciones registradas como marca manual no generan deuda (0.3682ms)
+✔ los feriados no generan deuda (0.1781ms)
+✔ limpieza: el sábado trabajado compensa el siguiente día laborable sin marcas (1.6938ms)
+✔ los motivos se clasifican sin importar tildes ni mayúsculas (0.2991ms)
+✔ la configuración de oficina se lee de un archivo externo y los datos quedan fuera del programa (5.6248ms)
+✔ las migraciones se aplican una sola vez (4.8776ms)
+✔ respaldo y copia anonimizada sin DNI ni nombres reales (131.0893ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 286.5917
+ℹ start of coverage report
+ℹ ----------------------------------------------------------------------------------------------
+ℹ file              | line % | branch % | funcs % | uncovered lines
+ℹ ----------------------------------------------------------------------------------------------
+ℹ src               |        |          |         | 
+ℹ  anonimizar.js    | 100.00 |    89.47 |   80.00 | 
+ℹ  config.js        | 100.00 |    61.54 |  100.00 | 
+ℹ  db               |        |          |         | 
+ℹ   esquema.js      | 100.00 |    83.33 |   80.00 | 
+ℹ   migraciones.js  | 100.00 |    87.50 |  100.00 | 
+ℹ   sqlite.js       | 100.00 |    90.91 |  100.00 | 
+ℹ  http             |        |          |         | 
+ℹ   enrutador.js    |  21.62 |   100.00 |    0.00 | 11-48 50-55 58-60 63-65 67-74
+ℹ  modulos          |        |          |         | 
+ℹ   asistencia      |        |          |         | 
+ℹ    motor.js       | 100.00 |    94.44 |  100.00 | 
+ℹ    servicio.js    |  75.00 |    62.00 |   63.16 | 35-41 82-83 103-104 107-116 119-125 128-133
+ℹ   auditoria       |        |          |         | 
+ℹ    servicio.js    |  91.67 |    60.00 |   66.67 | 9
+ℹ   importacion     |        |          |         | 
+ℹ    lectorSiga.js  |  89.01 |    82.22 |   94.44 | 81-90
+ℹ    servicio.js    |  86.09 |    73.08 |   75.86 | 36-41 89-92 103 106-108 111-112
+ℹ   personal        |        |          |         | 
+ℹ    servicio.js    |  82.50 |    50.00 |   60.00 | 9-12 15-17
+ℹ   reglas          |        |          |         | 
+ℹ    servicio.js    |  51.90 |    82.35 |   66.67 | 14-29 33-36 39-40 47-52 56-63 66-67
+ℹ   seguridad       |        |          |         | 
+ℹ    servicio.js    |  45.28 |    80.00 |   42.86 | 9-13 17-33 38-40 47-50
+ℹ  respaldo.js      |  59.38 |    66.67 |   75.00 | 20-32
+ℹ  semilla.js       | 100.00 |    87.50 |  100.00 | 
+ℹ  tiempo.js        | 100.00 |   100.00 |   66.67 | 
+ℹ ----------------------------------------------------------------------------------------------
+ℹ all files         |  78.83 |    78.72 |   76.05 | 
+ℹ ----------------------------------------------------------------------------------------------
+ℹ end of coverage report
