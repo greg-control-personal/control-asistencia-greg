@@ -1,0 +1,51 @@
+{
+  "ingresos": {
+    "70000101": "2016-03-01",
+    "70000102": "2023-07-10",
+    "70000103": "2021-02-15",
+    "70000104": "2012-05-02",
+    "70000106": "2014-04-01",
+    "70000107": "2024-08-19",
+    "70000108": "2022-01-03"
+  },
+  "goces": [
+    {
+      "dni": "70000103",
+      "periodo": "2024-2025",
+      "desde": "2025-10-13",
+      "hasta": "2025-10-31",
+      "diasDeclarados": 19,
+      "expediente": "DEMO-0001",
+      "fechaRegistro": "2025-10-06"
+    },
+    {
+      "dni": "70000106",
+      "periodo": "2025-2026",
+      "desde": "2026-08-03",
+      "hasta": "2026-08-28",
+      "diasDeclarados": 26,
+      "expediente": "DEMO-0002",
+      "fechaRegistro": "2026-07-24",
+      "origen": "SIGA"
+    },
+    {
+      "dni": "70000102",
+      "periodo": "2024-2025",
+      "desde": "2026-05-14",
+      "hasta": "2026-05-15",
+      "diasDeclarados": 2,
+      "expediente": "DEMO-0003",
+      "fechaRegistro": "2026-05-11"
+    },
+    {
+      "dni": "70000102",
+      "periodo": "2024-2025",
+      "desde": "2026-12-21",
+      "hasta": "2026-12-31",
+      "diasDeclarados": 11,
+      "expediente": "",
+      "fechaRegistro": "",
+      "observacion": "Pedido verbal; falta el documento"
+    }
+  ]
+}

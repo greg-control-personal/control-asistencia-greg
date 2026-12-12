@@ -1,6 +1,6 @@
 # Entidad-relación
 
-Trece tablas: doce en `backend/src/db/esquema.js` y `esquema_version` en `migraciones.js`.
+Catorce tablas: doce en `backend/src/db/esquema.js` (versión 1, congelada), y `esquema_version` y `goce_vacacional` en `migraciones.js`.
 
 ```mermaid
 erDiagram
@@ -9,6 +9,7 @@ erDiagram
   trabajador ||--o{ marcacion : "registra"
   trabajador ||--o{ dia_siga : "tiene"
   trabajador ||--o{ ajuste_dia : "tiene"
+  trabajador ||--o{ goce_vacacional : "toma"
   importacion ||--o{ marcacion : "origina"
   importacion ||--o{ cambio_importacion : "detecta"
   usuario ||--o{ auditoria : "genera"
@@ -21,6 +22,7 @@ erDiagram
     txt grupo "grupo_control.codigo o nulo"
     txt estado "ACTIVO, PENDIENTE, INACTIVO"
     ts creado_en
+    txt fecha_ingreso "desde la migración 3"
   }
   grupo_control {
     txt codigo PK
@@ -85,6 +87,21 @@ erDiagram
     texto nota
     txt marcas_firma "SHA-1 de las marcas del día"
     txt usuario
+    ts creado_en
+  }
+  goce_vacacional {
+    id id PK
+    txt dni
+    txt periodo "2024-2025 o 2025"
+    txt desde
+    txt hasta
+    ent medio_dia
+    dec dias_declarados "lo que dice el documento"
+    txt expediente "SISGEDO"
+    txt fecha_registro
+    txt origen "SIGA o MANUAL"
+    texto observacion
+    txt creado_por
     ts creado_en
   }
   feriado {

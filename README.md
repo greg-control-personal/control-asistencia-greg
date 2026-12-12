@@ -6,7 +6,7 @@ grupo de trabajadores (oficina, limpieza…) y clasifica cada día: normal, tard
 feriado, compensación de fin de semana. No modifica el SIGA: los datos entran en una sola dirección.
 
 > Proyecto de prácticas pre profesionales (USS) — Alexis Martin Chang Montenegro y Jhayssson Styven Requejo Huaman.
-> **Estado: prototipo funcional (v0.2).** Las reglas marcadas como provisionales deben validarse con la responsable del área.
+> **Estado: prototipo funcional (v0.4).** Las reglas marcadas como provisionales deben validarse con la responsable del área.
 
 ## Probarlo en 1 minuto (modo demo, datos ficticios)
 Requisito: **Node.js 22.13 o superior** (se recomienda la versión LTS más reciente). No necesita MySQL ni `npm install`.
@@ -29,6 +29,7 @@ Ambientes, versiones, actualizaciones, respaldos y nombre local: [docs/despliegu
 | Inicio | Pendientes del mes (días por revisar, cambios detectados en el SIGA, trabajadores sin grupo) y resumen |
 | Días por revisar | Bandeja de días que el sistema no puede decidir solo |
 | Asistencia por trabajador | El mes en una línea de tiempo por día: horario, presencia, marcas manuales; cálculo propio vs SIGA; ajustes con sustento |
+| Vacaciones | Confirmar las que ya están en el SIGA con su expediente, ver saldos por periodo y descargar la cuenta o el cierre de año en Excel |
 | Importar del SIGA | Subir varios reportes a la vez, ver las diferencias con lo ya importado y aplicar |
 | Personal | Padrón: grupo de control, situación laboral, trabajadores pendientes de clasificar |
 | Comparación con el SIGA | Horas por recuperar según el SIGA y según las reglas, y de qué días sale la diferencia |
@@ -53,7 +54,7 @@ prototipos/     Prueba de concepto inicial en Python
 
 ## Desarrollo
 ```bash
-cd backend && npm test                 # 29 pruebas: lector del SIGA, motor, importación, ajustes, respaldos, restauración, migraciones
+cd backend && npm test                 # 69 pruebas (y 6 reglas de vacaciones por confirmar): lector del SIGA, motor, importación, ajustes, respaldos, restauración, migraciones, vacaciones
 cd frontend && npm install && npm run dev   # recompila la interfaz al guardar; en otra terminal: cd backend && npm run demo
 ```
 Flujo de trabajo con Git y tablero Kanban: [CONTRIBUTING.md](CONTRIBUTING.md).

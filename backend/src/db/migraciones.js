@@ -5,10 +5,18 @@
 //      la migración 1 crearía la columna y la siguiente intentaría agregarla otra vez. Hay una prueba que lo vigila.
 import { ahora } from '../tiempo.js';
 import { agregarFeriados } from '../feriados.js';
+import { sentenciaTabla } from './esquema.js';
 
 export const MIGRACIONES = [
   { version: 1, descripcion: 'Esquema inicial (v0.1)', aplicar: (db) => db.crearEsquema() },
   { version: 2, descripcion: 'Feriados nacionales de 2025 y 2027', aplicar: (db) => agregarFeriados(db, [2025, 2027]) },
+  { version: 3, descripcion: 'Cuenta de vacaciones: fecha de ingreso y goces', aplicar: async (db) => {
+    await db.run('ALTER TABLE trabajador ADD COLUMN fecha_ingreso VARCHAR(10)');
+    await db.run(sentenciaTabla(db.dialecto, 'goce_vacacional', { id: 'id', dni: 'txt(8) NOT NULL', periodo: 'txt(12) NOT NULL', desde: 'txt(10) NOT NULL', hasta: 'txt(10) NOT NULL',
+      medio_dia: 'ent NOT NULL DEFAULT 0', dias_declarados: 'dec', expediente: 'txt(40)', fecha_registro: 'txt(10)', origen: 'txt(10) NOT NULL', observacion: 'texto',
+      creado_por: 'txt(50)', creado_en: 'ts' }));
+    await db.run('CREATE INDEX ix_goce_dni ON goce_vacacional (dni, desde)');
+  } },
 ];
 export const VERSION_ESQUEMA = MIGRACIONES.at(-1).version;
 

@@ -15,7 +15,7 @@ export default function Personal({ consulta }) {
   if (lista.error || cat.error) return <ErrorAviso error={lista.error || cat.error} />;
   const filas = lista.datos.filter((p) => (!buscar || (p.nombres + p.dni).toLowerCase().includes(buscar.toLowerCase()))
     && (!grupo || p.grupo === grupo) && (!estado || p.estado === estado));
-  const enEdicion = editando === 'nuevo' ? { dni: '', nombres: '', situacion_laboral: 'POR DEFINIR', unidad: 'GRED', grupo: '' } : lista.datos.find((p) => p.dni === editando);
+  const enEdicion = editando === 'nuevo' ? { dni: '', nombres: '', situacion_laboral: 'POR DEFINIR', unidad: 'GRED', grupo: '', fecha_ingreso: '' } : lista.datos.find((p) => p.dni === editando);
   const consultaBase = estado ? `?estado=${estado}` : '';
   return (
     <div className="pagina">
@@ -73,6 +73,7 @@ function FormTrabajador({ inicial, nuevo, cat, alGuardar }) {
       <Campo etiqueta="Situación laboral">
         <select value={t.situacion_laboral || ''} onChange={cambiar('situacion_laboral')}>{cat.situaciones.map((s) => <option key={s} value={s}>{s.charAt(0) + s.slice(1).toLowerCase()}</option>)}</select>
       </Campo>
+      <Campo etiqueta="Fecha de ingreso" ayuda="Se usa para calcular los periodos de vacaciones."><input type="date" value={t.fecha_ingreso || ''} onChange={cambiar('fecha_ingreso')} /></Campo>
       <Campo etiqueta="Unidad orgánica"><input value={t.unidad || ''} onChange={cambiar('unidad')} /></Campo>
       {!nuevo && t.grupo && (
         <Campo etiqueta="Estado">
@@ -80,7 +81,7 @@ function FormTrabajador({ inicial, nuevo, cat, alGuardar }) {
         </Campo>
       )}
       <ErrorAviso error={error} />
-      <div className="botones"><button className="boton boton-primario">Guardar</button>{!nuevo && <a className="boton boton-texto" href={`#/asistencia/${t.dni}`}>Ver su asistencia</a>}</div>
+      <div className="botones"><button className="boton boton-primario">Guardar</button>{!nuevo && <a className="boton boton-texto" href={`#/asistencia/${t.dni}`}>Ver su asistencia</a>}{!nuevo && <a className="boton boton-texto" href={`#/vacaciones/${t.dni}`}>Ver sus vacaciones</a>}</div>
     </form>
   );
 }

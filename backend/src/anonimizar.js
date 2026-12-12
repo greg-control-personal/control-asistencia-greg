@@ -26,9 +26,10 @@ export async function exportarAnonimizado(origen, rutaSalida) {
     return filas.length;
   };
   const resumen = {};
+  // Las vacaciones (expedientes y fecha de ingreso) no se copian: ayudan a identificar al trabajador.
   await destino.tx(async () => {
     for (const t of ['grupo_control', 'feriado', 'motivo_regla', 'parametro']) resumen[t] = await copiar(t);
-    resumen.trabajador = await copiar('trabajador', (f) => ({ ...f, dni: dni(f.dni), nombres: `TRABAJADOR ${String([...mapa.keys()].indexOf(f.dni) + 1).padStart(3, '0')}` }));
+    resumen.trabajador = await copiar('trabajador', (f) => ({ ...f, dni: dni(f.dni), fecha_ingreso: null, nombres: `TRABAJADOR ${String([...mapa.keys()].indexOf(f.dni) + 1).padStart(3, '0')}` }));
     resumen.marcacion = await copiar('marcacion', (f) => ({ ...f, dni: dni(f.dni), motivo: quitarDocumentos(f.motivo) }), ['id']);
     resumen.importacion = await copiar('importacion', (f) => ({ ...f, dni: dni(f.dni), usuario: 'anonimo', archivo: `reporte_${f.tipo.toLowerCase()}_${dni(f.dni)}.xls` }));
     resumen.cambio_importacion = await copiar('cambio_importacion', (f) => ({ ...f, dni: dni(f.dni), motivo: quitarDocumentos(f.motivo) }), ['id']);

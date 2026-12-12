@@ -3,8 +3,9 @@ import { api, qs } from '../api.js';
 import { usePeriodo } from '../contexto.jsx';
 import { useDatos, Cargando, ErrorAviso, Campo, useAviso } from '../componentes/base.jsx';
 import { fechaLarga, DIAS_LARGOS, diaSemana } from '../util.js';
+import { ReglasVacaciones } from './Vacaciones.jsx';
 
-const PESTANAS = [['grupos', 'Grupos y horarios'], ['feriados', 'Feriados'], ['motivos', 'Motivos de marcas manuales'], ['parametros', 'Parámetros'], ['clave', 'Mi contraseña']];
+const PESTANAS = [['grupos', 'Grupos y horarios'], ['feriados', 'Feriados'], ['motivos', 'Motivos de marcas manuales'], ['vacaciones', 'Vacaciones'], ['parametros', 'Parámetros'], ['clave', 'Mi contraseña']];
 
 export default function Configuracion() {
   const [pest, setPest] = useState('grupos');
@@ -14,7 +15,7 @@ export default function Configuracion() {
       <div className="pestanas" role="tablist">
         {PESTANAS.map(([k, t]) => <button key={k} role="tab" aria-selected={pest === k} className={pest === k ? 'activa' : ''} onClick={() => setPest(k)}>{t}</button>)}
       </div>
-      {pest === 'grupos' && <Grupos />}{pest === 'feriados' && <Feriados />}{pest === 'motivos' && <Motivos />}{pest === 'parametros' && <Parametros />}{pest === 'clave' && <Clave />}
+      {pest === 'grupos' && <Grupos />}{pest === 'feriados' && <Feriados />}{pest === 'motivos' && <Motivos />}{pest === 'vacaciones' && <ReglasVacaciones />}{pest === 'parametros' && <Parametros />}{pest === 'clave' && <Clave />}
     </div>
   );
 }

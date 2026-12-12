@@ -33,9 +33,8 @@ reales fuera de la PC de producción.
 
 ### V. Cuenta de vacaciones con conciliación SIGA / SISGEDO (Alexis) [prioridad 1]
 
-Ya existe una especificación ejecutable en `vacaciones-spec/` (motor puro, 26 pruebas y 6 reglas
-pendientes). Hay que integrarla al repositorio y ajustarla con la resolución interna que se trae el
-lunes.
+**Implementado el 12/12/2026 (v0.4.0, ADR-009).** La especificación `vacaciones-spec/` ya está integrada en
+`backend/src/modulos/vacaciones/`. Falta ajustar los parámetros con la resolución interna.
 
 Es la necesidad de cierre de año que pidió la responsable. Detalle en `modulo-vacaciones.md`. En
 resumen:

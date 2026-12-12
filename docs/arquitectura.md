@@ -51,7 +51,8 @@ flowchart TB
 | Personal | Padrón de trabajadores, grupo de control, situación laboral, unidad | RF2 | Alexis |
 | Horarios y reglas | Parámetros por grupo, horarios especiales, feriados | RF2, RF5 | Alexis |
 | Importación SIGA | Leer reportes, reemplazar por rango, detectar cambios | RF4, RNF13 | Alexis |
-| Asistencia | Emparejar marcas, calcular horas y clasificar el día; vacaciones y compensaciones | RF5, RF6 | Alexis |
+| Asistencia | Emparejar marcas, calcular horas y clasificar el día; compensaciones | RF5, RF6 | Alexis |
+| Vacaciones | Goces con su expediente, saldos por periodo, conciliación con el SIGA y Excel | RF5, RF6 | Alexis |
 | Incidencias | Marcas manuales, catálogo de motivos, días "a revisar", alertas | RF7, RF8, RF9 | Jhayssson |
 | Reportes | Reportes con filtros, PDF/Excel, dashboard | RF10, RF11 | Jhayssson |
 | Auditoría | Registro de cambios (incluidos los cambios detectados entre importaciones) | RF12, RNF16 | Jhayssson |
@@ -69,7 +70,8 @@ flowchart TB
 | `cambio_importacion` | Marcas que aparecieron o desaparecieron respecto a la importación anterior |
 | `motivo_regla` | Catálogo normalizado (VACACIONES, FALLA DEL BIOMÉTRICO…) y sus palabras clave |
 | `ajuste_dia` | Decisiones de la responsable (confirmar compensación, justificar). **Nunca** lo pisa una importación |
-| `usuario`, `rol`, `auditoria` | Seguridad y trazabilidad |
+| `goce_vacacional` | Vacaciones por trabajador: fechas, periodo, expediente del SISGEDO y días que dice el documento ([ADR-009](decisiones/ADR-009-cuenta-de-vacaciones.md)) |
+| `usuario`, `auditoria` | Seguridad y trazabilidad |
 
 ## 4. Regla de importación
 Ver [ADR-002](decisiones/ADR-002-siga-fuente-de-verdad.md): el SIGA manda sobre las marcaciones; cada importación

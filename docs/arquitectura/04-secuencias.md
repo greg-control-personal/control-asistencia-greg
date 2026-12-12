@@ -47,11 +47,11 @@ sequenceDiagram
   R->>UI: abre el mes de un trabajador
   UI->>ASI: GET /api/asistencia/:dni?desde&hasta
   ASI->>REG: contexto (grupos, feriados, motivos, parámetros)
-  ASI->>BD: cobertura = MIN(desde) y MAX(hasta) de sus importaciones
+  ASI->>BD: cobertura = tramos importados, sin los huecos intermedios
   alt sin importaciones en el rango
     ASI-->>UI: sin días
   else con cobertura
-    ASI->>BD: marcas, dia_siga y ajuste_dia
+    ASI->>BD: marcas, dia_siga, ajuste_dia y goces con expediente
     alt el grupo calcula
       ASI->>M: calcularRango desde el 1 de enero (créditos de fin de semana)
       M->>M: por día: depurar, justificar, feriado, pares, refrigerio, deuda
@@ -80,7 +80,9 @@ flowchart TD
   C -- no --> D{"¿Feriado?"}
   D -- sí --> D1["FERIADO: deuda 0"]
   D -- no --> E{"¿Hay marcas?"}
-  E -- "no, laborable" --> E1["SIN MARCAS: debe la jornada<br/>o COMPENSADO (SUGERIDO)"]
+  E -- "no, laborable" --> E3{"¿Vacaciones con<br/>expediente?"}
+  E3 -- sí --> C1
+  E3 -- no --> E1["SIN MARCAS: debe la jornada<br/>o COMPENSADO (SUGERIDO)"]
   E -- "no, no laborable" --> E2["DESCANSO"]
   E -- sí --> F{"¿Impares o más de 6?"}
   F -- sí --> F1["A REVISAR: no se calcula"]
@@ -88,4 +90,34 @@ flowchart TD
   G --> H{"¿Laborable?"}
   H -- sí --> H1["NORMAL o CON OBSERVACIÓN"]
   H -- no --> H2["DÍA A COMPENSAR o<br/>TRABAJO EN DÍA NO LABORABLE"]
+```
+
+## Confirmación de vacaciones
+
+```mermaid
+sequenceDiagram
+  actor R as Responsable
+  participant UI as Interfaz
+  participant VAC as vacaciones/servicio
+  participant M as motor.js (puro)
+  participant BD as SQLite
+  participant AUD as auditoria
+
+  R->>UI: abre Vacaciones
+  UI->>VAC: GET /api/vacaciones
+  VAC->>BD: marcas manuales de vacaciones, importaciones y goces
+  VAC->>M: periodos, saldos, bloques del SIGA y avisos
+  VAC-->>UI: bloques por confirmar y saldos
+  R->>UI: Confirmar un bloque y escribir el expediente
+  UI->>VAC: POST /api/vacaciones/:dni/calcular
+  VAC-->>UI: días que cuentan, periodo sugerido y saldo resultante
+  UI->>VAC: POST /api/vacaciones/:dni/goces
+  alt choca con otro goce o no hay saldo
+    VAC-->>UI: explica el problema, no guarda
+  else correcto
+    VAC->>BD: INSERT goce_vacacional
+    VAC->>AUD: VACACIONES_REGISTRADAS
+    VAC-->>UI: guardado
+  end
+  Note over VAC: desde ahora esos días quedan justificados en la asistencia
 ```

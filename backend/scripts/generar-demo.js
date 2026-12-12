@@ -27,6 +27,16 @@ export const TRABAJADORES = [
   { dni: '70000107', nombres: 'SANTA CRUZ FIESTAS NELLY', grupo: 'LIMPIEZA', situacion: 'CAS', perfil: 'limpieza' },
   { dni: '70000108', nombres: 'TORRES CUMPA WALTER IVAN', grupo: 'SEGURIDAD', situacion: 'CONTRATADO (FUNCIONAMIENTO)', perfil: 'seguridad' },
 ];
+// Cuenta de vacaciones de demostración. Las cifras reproducen los casos de la oficina sin datos reales.
+export const VACACIONES = {
+  ingresos: { 70000101: '2016-03-01', 70000102: '2023-07-10', 70000103: '2021-02-15', 70000104: '2012-05-02', 70000106: '2014-04-01', 70000107: '2024-08-19', 70000108: '2022-01-03' },
+  goces: [
+    { dni: '70000103', periodo: '2024-2025', desde: '2025-10-13', hasta: '2025-10-31', diasDeclarados: 19, expediente: 'DEMO-0001', fechaRegistro: '2025-10-06' },
+    { dni: '70000106', periodo: '2025-2026', desde: '2026-08-03', hasta: '2026-08-28', diasDeclarados: 26, expediente: 'DEMO-0002', fechaRegistro: '2026-07-24', origen: 'SIGA' },
+    { dni: '70000102', periodo: '2024-2025', desde: '2026-05-14', hasta: '2026-05-15', diasDeclarados: 2, expediente: 'DEMO-0003', fechaRegistro: '2026-05-11' },
+    { dni: '70000102', periodo: '2024-2025', desde: '2026-12-21', hasta: '2026-12-31', diasDeclarados: 11, expediente: '', fechaRegistro: '', observacion: 'Pedido verbal; falta el documento' },
+  ],
+};
 export const NUEVO = { dni: '70000109', nombres: 'BANCES ZEÑA CARLOS ALBERTO', grupo: null, situacion: 'POR DEFINIR', perfil: 'puntual' };
 
 function marcasDelDia(t, f) {
@@ -100,6 +110,7 @@ if (process.argv[1] && process.argv[1].endsWith('generar-demo.js')) {
     if (t.dni === '70000102' && (f === '2026-09-15' || f === '2026-09-22') && ms.length) ms.splice(ms.length - 1, 1);
   });
   fs.writeFileSync(path.join(SALIDA, 'padron-demo.json'), JSON.stringify(TRABAJADORES.map(({ dni, nombres, grupo, situacion }) => ({ dni, nombres, grupo, situacion })), null, 2));
+  fs.writeFileSync(path.join(SALIDA, 'vacaciones-demo.json'), JSON.stringify(VACACIONES, null, 2));
   fs.writeFileSync(path.join(SALIDA, 'LEAME.txt'), 'Datos FICTICIOS generados por backend/scripts/generar-demo.js con el formato de los reportes del SIGA.\r\nNingún DNI ni nombre corresponde a personas reales.\r\n\r\ncarga-inicial/: se carga sola al iniciar el modo demo (01/01 al 16/10/2026).\r\npara-probar/: úselos en la pantalla Importar (rango 01/01/2026 al 23/10/2026) para ver la detección de cambios y un trabajador nuevo.\r\n');
   console.log('Datos demo generados en', SALIDA);
 }

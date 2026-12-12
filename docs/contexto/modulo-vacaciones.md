@@ -37,9 +37,9 @@ Opcional (prioridad 3): soltar el PDF del SISGEDO para autocompletar el número 
 
 ## 3. Reglas (parámetros configurables; CONFIRMAR con la resolución interna)
 
-> Ya hay una especificación ejecutable en `vacaciones-spec/`. Encontró una discrepancia: el Excel
+> La especificación ya está integrada (`backend/src/modulos/vacaciones/motor.js`). Encontró una discrepancia: el Excel
 > cuenta 13–31 oct 2025 (termina en viernes) como 19 días, y la lectura literal del criterio SERVIR
-> daría 21. Ver `vacaciones-spec/LEEME.md`.
+> daría 21. Ver el ADR-009.
 
 Base normativa del sector público: D. L. 1405 y su reglamento, D. S. 013-2019-PCM. Criterio SERVIR:
 Informe 000682-2022-SERVIR-GPGSC.

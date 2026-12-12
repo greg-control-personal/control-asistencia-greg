@@ -29,17 +29,20 @@ const TIPOS = {
   mysql: { id: 'INT AUTO_INCREMENT PRIMARY KEY', txt: (n) => `VARCHAR(${n})`, texto: 'TEXT', ent: 'INT', dec: 'DECIMAL(10,2)', ts: 'VARCHAR(19)' },
 };
 
-export function ddl(dialecto) {
+/** CREATE TABLE para SQLite o MySQL a partir de los tipos lógicos. Lo usan también las migraciones. */
+export function sentenciaTabla(dialecto, tabla, cols) {
   const T = TIPOS[dialecto];
-  const sentencias = Object.entries(TABLAS).map(([tabla, cols]) => {
-    const defs = Object.entries(cols).map(([c, def]) => {
-      if (c === '') return def;
-      const m = def.match(/^(\w+)(?:\((\d+)\))?(.*)$/);
-      const base = typeof T[m[1]] === 'function' ? T[m[1]](m[2]) : T[m[1]];
-      return `${c} ${base}${m[3]}`;
-    });
-    return `CREATE TABLE IF NOT EXISTS ${tabla} (\n  ${defs.join(',\n  ')}\n)${dialecto === 'mysql' ? ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4' : ''}`;
+  const defs = Object.entries(cols).map(([c, def]) => {
+    if (c === '') return def;
+    const m = def.match(/^(\w+)(?:\((\d+)\))?(.*)$/);
+    const base = typeof T[m[1]] === 'function' ? T[m[1]](m[2]) : T[m[1]];
+    return `${c} ${base}${m[3]}`;
   });
+  return `CREATE TABLE IF NOT EXISTS ${tabla} (\n  ${defs.join(',\n  ')}\n)${dialecto === 'mysql' ? ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4' : ''}`;
+}
+
+export function ddl(dialecto) {
+  const sentencias = Object.entries(TABLAS).map(([tabla, cols]) => sentenciaTabla(dialecto, tabla, cols));
   for (const [n, t, c] of INDICES) {
     sentencias.push(dialecto === 'mysql' ? `CREATE INDEX ${n} ON ${t} (${c})` : `CREATE INDEX IF NOT EXISTS ${n} ON ${t} (${c})`);
   }

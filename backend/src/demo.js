@@ -15,5 +15,8 @@ export async function cargarDemo(s) {
   for (const t of padron) await s.personal.guardar({ dni: t.dni, nombres: t.nombres, grupo: t.grupo, situacion_laboral: t.situacion, unidad: 'GRED' }, 'demo');
   const archivos = fs.readdirSync(carpeta).map((n) => ({ nombre: n, contenido: fs.readFileSync(path.join(carpeta, n)).toString('base64') }));
   await s.importacion.aplicar({ archivos, desde: '2026-01-01', hasta: '2026-10-16' }, 'demo');
+  const vac = JSON.parse(fs.readFileSync(path.join(base, 'vacaciones-demo.json'), 'utf8'));
+  for (const t of padron) if (vac.ingresos[t.dni]) await s.personal.guardar({ dni: t.dni, nombres: t.nombres, grupo: t.grupo, situacion_laboral: t.situacion, unidad: 'GRED', fecha_ingreso: vac.ingresos[t.dni] }, 'demo');
+  for (const { dni, ...g } of vac.goces) await s.vacaciones.registrar(dni, g, 'demo');
   console.log(`Modo demo: ${padron.length} trabajadores ficticios y ${archivos.length} reportes cargados.`);
 }

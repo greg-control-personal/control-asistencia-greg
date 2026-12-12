@@ -38,7 +38,7 @@ export function depurar(marcas, reboteSeg) {
 /**
  * Calcula un día.
  * grupo: { entrada, salida, jornada_min, tolerancia_min, refrigerio_min, refrigerio_ini, refrigerio_fin, dias_laborables:[0..6], fin_semana }
- * ctx:   { reboteSeg, maxMarcas, feriados: Map(fecha -> nombre), reglasMotivo, justifican: Set(categoria) }
+ * ctx:   { reboteSeg, maxMarcas, feriados: Map(fecha -> nombre), vacaciones?: Map(fecha -> expediente), reglasMotivo, justifican: Set(categoria) }
  */
 export function calcularDia(fecha, marcas, grupo, ctx) {
   const { limpias, rebotes } = depurar(marcas, ctx.reboteSeg);
@@ -60,7 +60,8 @@ export function calcularDia(fecha, marcas, grupo, ctx) {
     obs.push(ctx.feriados.get(fecha)); return d;
   }
   if (!limpias.length) {
-    if (laborable) { d.estado = 'SIN MARCAS'; d.deuda_min = grupo.jornada_min; d.revisar = true; obs.push('¿Falta, licencia o vacaciones no registradas?'); }
+    if (laborable && ctx.vacaciones?.has(fecha)) { d.estado = 'VACACIONES'; d.deuda_min = 0; obs.push(`Goce registrado con el expediente ${ctx.vacaciones.get(fecha)}; el SIGA no lo tiene`); }
+    else if (laborable) { d.estado = 'SIN MARCAS'; d.deuda_min = grupo.jornada_min; d.revisar = true; obs.push('¿Falta, licencia o vacaciones no registradas?'); }
     else { d.estado = 'DESCANSO'; d.deuda_min = 0; }
     return d;
   }

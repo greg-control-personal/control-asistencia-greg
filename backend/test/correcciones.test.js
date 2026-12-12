@@ -8,7 +8,7 @@ import path from 'node:path';
 import { RAIZ, cargarConfig } from '../src/config.js';
 import { abrirSqlite } from '../src/db/sqlite.js';
 import { ddl } from '../src/db/esquema.js';
-import { aplicarMigraciones, versionEsquema, VERSION_ESQUEMA } from '../src/db/migraciones.js';
+import { aplicarMigraciones, versionEsquema, VERSION_ESQUEMA, MIGRACIONES } from '../src/db/migraciones.js';
 import { prepararBase } from '../src/db/preparar.js';
 import { feriadosNacionales, domingoDePascua } from '../src/feriados.js';
 import { respaldar } from '../src/respaldo.js';
@@ -84,7 +84,7 @@ test('una base de la v0.2.0 se respalda y recibe los feriados que faltan sin per
   await db.run('CREATE TABLE esquema_version (version INT PRIMARY KEY, descripcion VARCHAR(200), aplicada_en VARCHAR(19))');
   await db.run("INSERT INTO esquema_version VALUES (1, 'Esquema inicial (v0.1)', '2026-11-01 00:00:00')");
   await db.run("INSERT INTO feriado VALUES ('2027-01-01', 'EDITADO')");
-  assert.deepEqual(await prepararBase(db, cfg), [2]);
+  assert.deepEqual(await prepararBase(db, cfg), MIGRACIONES.slice(1).map((m) => m.version));
   assert.equal((await db.get("SELECT descripcion AS d FROM feriado WHERE fecha = '2027-01-01'")).d, 'EDITADO');
   assert.equal(await contar(db, 'feriado WHERE fecha LIKE \'2025%\''), 16);
   assert.deepEqual(listarRespaldos(cfg).map((r) => r.motivo), ['antes-de-migrar']);

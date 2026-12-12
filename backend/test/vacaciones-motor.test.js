@@ -1,11 +1,10 @@
-'use strict';
-// Especificación ejecutable de las reglas de vacaciones: node --test vacaciones.test.js
+// Especificación ejecutable de las reglas de vacaciones: npm test
 // Los casos "todo" son reglas PENDIENTES de confirmar con la resolución interna de la GRED.
 // Todos los datos son ficticios. Los casos A y B reproducen las cifras de dos consolidados reales,
 // sin nombres ni expedientes reales.
-const test = require('node:test');
-const assert = require('node:assert/strict');
-const M = require('./motor-vacaciones.js');
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as M from '../src/modulos/vacaciones/motor.js';
 
 const tipos = (alertas) => alertas.map((a) => a.tipo).sort();
 const FERIADOS_2026 = ['2026-01-01', '2026-04-02', '2026-04-03', '2026-05-01', '2026-06-07', '2026-06-29',
@@ -211,7 +210,7 @@ test.describe('Periodos desde la fecha de ingreso', () => {
 });
 
 test.describe('Conciliación con el SIGA', () => {
-  const laborables = (desde, hasta) => M._fechas.rango(desde, hasta).filter((d) => ![0, 6].includes(M._fechas.diaSemana(d)));
+  const laborables = (desde, hasta) => M.rango(desde, hasta).filter((d) => ![0, 6].includes(M.diaSemana(d)));
 
   test('dos semanas de vacaciones en el SIGA sin expediente forman un solo bloque propuesto', () => {
     const diasSiga = laborables('2026-05-04', '2026-05-15').map((fecha) => ({ fecha, tipo: 'VACACIONES' }));

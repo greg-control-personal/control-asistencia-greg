@@ -14,7 +14,7 @@ function validarRango(desde, hasta) {
   if (!FECHA.test(desde || '') || !FECHA.test(hasta || '') || desde > hasta) throw new ErrorHttp(400, 'Rango de fechas inválido');
 }
 
-export function crearServicioAsistencia(db, reglas, auditoria) {
+export function crearServicioAsistencia(db, reglas, auditoria, vacaciones = null) {
   async function calcular(trab, desdePedido, hastaPedido, ctxReglas) {
     const { grupos, ctx } = ctxReglas || await reglas.contexto();
     // Solo se calculan los días cubiertos por alguna importación: sin datos del SIGA no se puede decir que faltó.
@@ -44,7 +44,8 @@ export function crearServicioAsistencia(db, reglas, auditoria) {
           observaciones: [grupo ? 'Grupo sin cálculo automático' : 'Trabajador sin grupo de control asignado'] };
       });
     } else {
-      dias = calcularRango(porFecha, grupo, ctx, inicioLibro < desde ? inicioLibro : desde, hasta, cubierto).filter((d) => d.fecha >= desde);
+      const ctxTrab = vacaciones ? { ...ctx, vacaciones: await vacaciones.diasConSustento(trab.dni) } : ctx;
+      dias = calcularRango(porFecha, grupo, ctxTrab, inicioLibro < desde ? inicioLibro : desde, hasta, cubierto).filter((d) => d.fecha >= desde);
     }
     for (const d of dias) {
       const s = siga.get(d.fecha);

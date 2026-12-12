@@ -56,13 +56,14 @@ Educación de Lambayeque (GRED). La usa una sola persona, la responsable del ár
   - `importacion`: `lectorSiga.js` lee 3 formatos y reemplaza marcas por rango; detecta diferencias;
   - `asistencia`: `motor.js` (calcularDia, calcularRango, depurar, categoriaMotivo) y los ajustes que se
     superponen al cálculo con `marcas_firma`;
+  - `vacaciones`: `motor.js` (días, periodos, conciliación), goces con expediente y `excel.js` (ADR-009);
   - `incidencias`: días por revisar;
   - `reportes`: comparación con el SIGA y CSV;
   - `auditoria`.
 - **Otros archivos del backend:** `config.js`, `db/` (esquema, sqlite, mysql, migraciones),
   `respaldo.js`, `anonimizar.js`, `tiempo.js` (hora local), `cli.js`, `servidor.js`, `rutas.js`,
   `semilla.js`.
-- **Pruebas:** `backend/test/*.test.js`, 17 pruebas con `node --test test/*.test.js`.
+- **Pruebas:** `backend/test/*.test.js`, 69 pruebas (y 6 `todo` con reglas de vacaciones por confirmar) con `node --test test/*.test.js`.
 - **Herramientas:**
   - `scripts/generar-demo.js` y `scripts/empaquetar.js`;
   - `instalacion/windows/*.bat` (deben guardarse en CRLF y ASCII);

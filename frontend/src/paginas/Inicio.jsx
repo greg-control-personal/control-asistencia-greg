@@ -15,6 +15,7 @@ export default function Inicio() {
     d.revisar > 0 && { n: d.revisar, texto: d.revisar === 1 ? 'día necesita revisión' : 'días necesitan revisión', detalle: 'Marcas impares, días sin marcas o ajustes que quedaron desactualizados.', accion: 'Revisar días', href: '#/revisar' },
     d.cambiosPendientes > 0 && { n: d.cambiosPendientes, texto: d.cambiosPendientes === 1 ? 'marca cambió en el SIGA' : 'marcas cambiaron en el SIGA', detalle: 'Aparecieron o desaparecieron respecto a una importación anterior.', accion: 'Ver cambios', href: '#/historial' },
     d.pendientes > 0 && { n: d.pendientes, texto: d.pendientes === 1 ? 'trabajador sin grupo de control' : 'trabajadores sin grupo de control', detalle: 'Llegaron en una importación; sin grupo no se calcula su asistencia.', accion: 'Clasificar', href: '#/personal?estado=PENDIENTE' },
+    d.vacacionesPorConfirmar > 0 && { n: d.vacacionesPorConfirmar, texto: d.vacacionesPorConfirmar === 1 ? 'periodo de vacaciones sin expediente' : 'periodos de vacaciones sin expediente', detalle: 'Están en el SIGA; falta asociar el expediente del SISGEDO.', accion: 'Confirmar vacaciones', href: '#/vacaciones' },
   ].filter(Boolean);
   const totalDias = Object.values(d.estados).reduce((a, b) => a + b, 0);
   return (

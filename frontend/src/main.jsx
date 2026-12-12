@@ -13,10 +13,11 @@ import Personal from './paginas/Personal.jsx';
 import Comparacion from './paginas/Comparacion.jsx';
 import Configuracion from './paginas/Configuracion.jsx';
 import Historial from './paginas/Historial.jsx';
+import Vacaciones from './paginas/Vacaciones.jsx';
 import './estilos.css';
 
 const MENU = [
-  ['inicio', 'Inicio'], ['revisar', 'Días por revisar'], ['asistencia', 'Asistencia por trabajador'], ['importar', 'Importar del SIGA'],
+  ['inicio', 'Inicio'], ['revisar', 'Días por revisar'], ['asistencia', 'Asistencia por trabajador'], ['vacaciones', 'Vacaciones'], ['importar', 'Importar del SIGA'],
   ['personal', 'Personal'], ['comparacion', 'Comparación con el SIGA'], ['historial', 'Historial y cambios'], ['configuracion', 'Reglas y configuración'],
 ];
 
@@ -53,7 +54,8 @@ function Marco({ usuario, modo, version, salir, children, actual }) {
       </nav>
       <div className="contenido">
         {modo === 'demo' && <div className="franja-demo">Modo demostración: todos los datos son ficticios.</div>}
-        <header className="barra-superior"><SelectorMes /></header>
+        {/* Las vacaciones se llevan por periodo, no por mes */}
+        <header className="barra-superior">{actual !== 'vacaciones' && <SelectorMes />}</header>
         <main>{children}</main>
       </div>
     </div>
@@ -74,7 +76,7 @@ function App() {
   if (!sesion) return <Ingreso modo={modo} alIngresar={setSesion} />;
   const salir = async () => { await api.del('/api/sesion').catch(() => {}); setSesion(null); };
   const [pag, param] = partes;
-  const PAGINAS = { inicio: Inicio, revisar: PorRevisar, asistencia: Asistencia, importar: Importar, personal: Personal,
+  const PAGINAS = { inicio: Inicio, revisar: PorRevisar, asistencia: Asistencia, vacaciones: Vacaciones, importar: Importar, personal: Personal,
     comparacion: Comparacion, historial: Historial, configuracion: Configuracion };
   const Pagina = PAGINAS[pag] || Inicio;
   return (

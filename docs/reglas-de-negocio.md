@@ -21,3 +21,9 @@ Estado: **Confirmada** (dicha por la responsable) · **Provisional** (supuesto d
 | RN15 | Los motivos de marcas manuales se clasifican en un catálogo (VACACIONES, FALLA DEL BIOMÉTRICO, DESCANSO MÉDICO…). | Propuesta |
 | RN16 | Solo la responsable del área accede al sistema. | Confirmada |
 | RN17 | Un día que ninguna importación cubre no se calcula: no es falta ni genera horas por recuperar. Incluye los periodos sin importar entre dos reportes. | Propuesta |
+| RN18 | Vacaciones: 30 días calendario por año de servicio. Se cuentan los sábados, domingos y feriados que caen dentro. | Provisional |
+| RN19 | Si un pedido de menos de 7 días termina en viernes, se suman el sábado y el domingo. En los pedidos largos no, para coincidir con el Excel de la oficina. El criterio de SERVIR podría exigirlo siempre. | Por confirmar con la resolución |
+| RN20 | Como máximo 7 días hábiles por periodo en pedidos cortos. Se admite medio día. | Provisional |
+| RN21 | El periodo se cuenta desde la fecha de ingreso y se goza al cumplir el año. Puede cambiarse a año calendario. | Por confirmar |
+| RN22 | Las vacaciones con expediente justifican el día aunque el SIGA no las tenga. Sin expediente, no. | Propuesta |
+| RN23 | Se avisa, sin bloquear, cuando: falta el expediente; marcó asistencia en vacaciones; al SIGA le faltan días; los días del documento no coinciden; se excede el saldo o el máximo en pedidos cortos; o se goza antes de generar el derecho. | Propuesta |

@@ -198,6 +198,18 @@ main { padding: .5rem 2rem 3rem; }
 .ingreso-caja h1 { font-size: 1.5rem; text-align: center; } .ingreso-sub { text-align: center; color: var(--tenue); margin: -.5rem 0 .5rem; font-size: .9rem; }
 .ingreso-caja .boton-primario { justify-content: center; padding: .6rem; }
 
+/* ---------- Vacaciones ---------- */
+.sin-margen { margin: 0; }
+.formulario.angosto { max-width: 34rem; }
+.saldos { display: inline-flex; flex-wrap: wrap; gap: .1rem 1rem; }
+.periodo-cab { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem 1.25rem; margin-bottom: .6rem; }
+.periodo-cab h2 { font-size: 1.1rem; font-weight: 600; } .periodo-cab p { margin: 0; }
+.periodo-barra { width: 180px; height: 10px; border-radius: 5px; background: var(--linea); overflow: hidden; }
+.periodo-barra span { display: block; height: 100%; background: var(--acento); } .periodo-barra span.excedido { background: var(--suelta); }
+.avisos-lista { list-style: none; margin: 0; padding: 0; background: var(--panel); border: 1px solid var(--linea); border-left: 4px solid var(--rev-t); border-radius: var(--radio); }
+.avisos-lista li { display: flex; justify-content: space-between; gap: 1.5rem; padding: .6rem 1rem; border-bottom: 1px solid var(--linea-suave); } .avisos-lista li:last-child { border-bottom: 0; }
+.calculo { background: var(--acento-claro); border-radius: var(--radio); padding: .6rem .85rem; } .calculo p { margin: .1rem 0; } .calculo .tenue { color: var(--tinta-suave); font-size: .9rem; }
+
 /* ---------- Pantallas angostas ---------- */
 @media (max-width: 960px) {
   .marco { grid-template-columns: minmax(0, 1fr); } .lateral { min-width: 0; }
@@ -210,5 +222,5 @@ main { padding: .5rem 2rem 3rem; }
   .fila-mes .estado { white-space: normal; } .escala span:nth-child(even) { display: none; }
   .totales { gap: 1.25rem; } .selector-trabajador { max-width: 100%; }
   .tabla { display: block; overflow-x: auto; }
-  .ficha-horario { text-align: left; }
+  .ficha-horario { text-align: left; } .avisos-lista li { flex-direction: column; gap: .25rem; }
 }

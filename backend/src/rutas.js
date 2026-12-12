@@ -2,6 +2,7 @@ import { enviarArchivo } from './http/enrutador.js';
 import { SITUACIONES } from './modulos/personal/servicio.js';
 import { TIPOS_AJUSTE } from './modulos/asistencia/servicio.js';
 import { ESTADOS } from './modulos/asistencia/motor.js';
+import { libroConsolidado, libroCierre } from './modulos/vacaciones/excel.js';
 
 export function registrarRutas(r, s, cfg) {
   const u = (ctx) => ctx.sesion.usuario;
@@ -54,6 +55,25 @@ export function registrarRutas(r, s, cfg) {
   r.delete('/api/asistencia/:dni/:fecha/ajuste', (ctx) => s.asistencia.quitarAjuste(ctx.params.dni, ctx.params.fecha, u(ctx)));
   r.get('/api/revisar', (ctx) => s.asistencia.porRevisar(...rango(ctx)));
   r.get('/api/comparacion', (ctx) => s.asistencia.comparacion(...rango(ctx)));
+
+  // Vacaciones (las rutas fijas van antes que las que llevan :dni)
+  const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+  r.get('/api/vacaciones', (ctx) => s.vacaciones.resumen(ctx.consulta.corte));
+  r.get('/api/vacaciones/parametros', () => s.vacaciones.parametros());
+  r.put('/api/vacaciones/parametros', (ctx) => s.vacaciones.guardarParametros(ctx.cuerpo, u(ctx)));
+  r.put('/api/vacaciones/goces/:id', (ctx) => s.vacaciones.editar(Number(ctx.params.id), ctx.cuerpo, u(ctx)));
+  r.delete('/api/vacaciones/goces/:id', (ctx) => s.vacaciones.quitar(Number(ctx.params.id), u(ctx)));
+  r.get('/api/vacaciones/:dni', (ctx) => s.vacaciones.deTrabajador(ctx.params.dni, ctx.consulta.corte));
+  r.post('/api/vacaciones/:dni/calcular', (ctx) => s.vacaciones.calcular(ctx.params.dni, ctx.cuerpo, ctx.cuerpo.id || null));
+  r.post('/api/vacaciones/:dni/goces', (ctx) => s.vacaciones.registrar(ctx.params.dni, ctx.cuerpo, u(ctx)));
+  r.get('/api/exportar/vacaciones.xlsx', async (ctx) => {
+    const d = await s.vacaciones.resumen(ctx.consulta.corte);
+    enviarArchivo(ctx.res, `vacaciones_cierre_${d.corte}.xlsx`, XLSX, libroCierre(d));
+  });
+  r.get('/api/exportar/vacaciones/:dni', async (ctx) => {
+    const d = await s.vacaciones.deTrabajador(ctx.params.dni, ctx.consulta.corte);
+    enviarArchivo(ctx.res, `vacaciones_${d.trabajador.dni}_${d.corte}.xlsx`, XLSX, libroConsolidado(d));
+  });
 
   // Incidencias, reportes y auditoría
   r.get('/api/incidencias/motivos', (ctx) => s.incidencias.motivos(...rango(ctx)));

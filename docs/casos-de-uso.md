@@ -17,8 +17,12 @@ Sistema externo: **SIGA** (fuente de las marcaciones).
 | CU10 | Confirmar compensaciones de fin de semana (limpieza) | Responsable | Asistencia | Media | Implementado (v0.1) |
 | CU11 | Normalizar motivos de marcas manuales | Responsable | Incidencias | Media | Implementado (v0.1) |
 | CU12 | Consultar el historial mensual de un trabajador | Responsable | Reportes | Alta | Implementado (v0.1) |
-| CU13 | Generar reportes y exportarlos a PDF/Excel | Responsable | Reportes | Alta | Implementado (v0.1) |
+| CU13 | Generar reportes y exportarlos (CSV; vacaciones en Excel) | Responsable | Reportes | Alta | Implementado (v0.1) |
 | CU14 | Consultar la auditoría de cambios | Responsable | Auditoría | Media | Implementado (v0.1) |
+| CU15 | Confirmar las vacaciones del SIGA con su expediente | Responsable | Vacaciones | Alta | Implementado (v0.4) |
+| CU16 | Registrar, corregir o quitar vacaciones a mano | Responsable | Vacaciones | Alta | Implementado (v0.4) |
+| CU17 | Consultar la cuenta de un trabajador y descargarla en Excel | Responsable | Vacaciones | Alta | Implementado (v0.4) |
+| CU18 | Generar el cierre de año de vacaciones | Responsable | Vacaciones | Alta | Implementado (v0.4) |
 
 ## CU06 — Importar reportes del SIGA (detalle)
 **Precondición:** la responsable exportó del SIGA el "Reporte de marcaciones" de uno o más trabajadores.
@@ -29,3 +33,14 @@ Sistema externo: **SIGA** (fuente de las marcaciones).
 5. La responsable confirma; el sistema reemplaza las marcas del rango, registra el lote y recalcula los días.
 
 **Alternativos:** archivo de tipo no reconocido → se rechaza con un mensaje; un día ya revisado cuyas marcas cambian → vuelve a "A REVISAR".
+
+## CU15 — Confirmar las vacaciones del SIGA (detalle)
+**Precondición:** se importó el reporte de marcaciones y el motivo está clasificado como VACACIONES.
+1. El sistema agrupa los días de vacaciones del SIGA en bloques. Un fin de semana o un feriado en medio no los separa.
+2. La responsable abre "Vacaciones" y pulsa **Confirmar** en un bloque.
+3. El sistema muestra los días que cuentan, el periodo sugerido y cómo queda el saldo.
+4. La responsable escribe el número de expediente del SISGEDO y guarda.
+5. El bloque sale de la lista y los días se descuentan del periodo.
+
+**Alternativos:** ningún periodo tiene saldo suficiente → se elige el periodo o se registra en dos partes; las fechas chocan con otro goce → se
+rechaza e indica cuál.
