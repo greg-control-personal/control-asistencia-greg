@@ -120,6 +120,13 @@ export function crearServicioAsistencia(db, reglas, auditoria, vacaciones = null
       }
       return salida.sort((a, b) => b.fecha.localeCompare(a.fecha) || a.nombres.localeCompare(b.nombres));
     },
+    /** Cálculo completo de cada trabajador activo con cálculo automático: [{ trabajador, grupo, dias, totales }]. */
+    async porTrabajador(desde, hasta) {
+      validarRango(desde, hasta);
+      const ctxReglas = await reglas.contexto(); const salida = [];
+      for (const t of await trabajadoresCalculables()) salida.push(await calcular(t, desde, hasta, ctxReglas));
+      return salida;
+    },
     async comparacion(desde, hasta) {
       validarRango(desde, hasta);
       const ctxReglas = await reglas.contexto(); const filas = [];

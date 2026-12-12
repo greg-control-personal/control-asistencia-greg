@@ -11,6 +11,7 @@ import { crearServicioImportacion } from './modulos/importacion/servicio.js';
 import { crearServicioVacaciones } from './modulos/vacaciones/servicio.js';
 import { crearServicioAsistencia } from './modulos/asistencia/servicio.js';
 import { crearServicioIncidencias } from './modulos/incidencias/servicio.js';
+import { crearServicioCalidad } from './modulos/calidad/servicio.js';
 import { crearServicioReportes } from './modulos/reportes/servicio.js';
 import { registrarRutas } from './rutas.js';
 
@@ -29,6 +30,7 @@ export async function crearAplicacion(cfg) {
     seguridad: crearServicioSeguridad(db),
     importacion: crearServicioImportacion(db, personal, auditoria),
     incidencias: crearServicioIncidencias(db, reglas),
+    calidad: crearServicioCalidad(db, asistencia, reglas),
     reportes: crearServicioReportes(db, asistencia, vacaciones),
   };
   const enrutador = crearEnrutador({ publico: cfg.publico, sesiones: s.sesiones });

@@ -4,15 +4,16 @@
 flowchart TB
   RESP(["Responsable"])
   subgraph PC["PC de la oficina (Windows, sin administrador)"]
-    NAV["Navegador<br/>React 19, 9 secciones"]
+    NAV["Navegador<br/>React 19, 10 secciones"]
     subgraph NODE["Proceso Node.js 22.13+ (node:http, sin dependencias)"]
-      ENR["enrutador.js + rutas.js<br/>46 endpoints /api"]
+      ENR["enrutador.js + rutas.js<br/>49 endpoints /api"]
       SEG["seguridad"]
       PER["personal"]
       REG["reglas"]
       IMP["importacion<br/>lectorSiga.js"]
       ASI["asistencia<br/>motor.js"]
       VAC["vacaciones<br/>motor.js, excel.js"]
+      CAL["calidad<br/>motor.js, excel.js"]
       INC["incidencias"]
       REP["reportes"]
       AUD["auditoria"]
@@ -25,12 +26,14 @@ flowchart TB
 
   RESP --> NAV
   NAV -- "HTTP 127.0.0.1, JSON + cookie de sesión" --> ENR
-  ENR --> SEG & PER & REG & IMP & ASI & VAC & INC & REP & AUD
+  ENR --> SEG & PER & REG & IMP & ASI & VAC & CAL & INC & REP & AUD
   IMP -- "alta de DNI nuevos" --> PER
   ASI -- "reglas y feriados" --> REG
   ASI -- "días con expediente" --> VAC
   VAC -- "feriados y motivos" --> REG
   REP -- "por confirmar" --> VAC
+  CAL -- "días calculados" --> ASI
+  CAL -- "motivos" --> REG
   INC -- "catálogo de motivos" --> REG
   INC -- "categoriaMotivo()" --> ASI
   REP -- "días calculados" --> ASI
@@ -52,6 +55,7 @@ flowchart TB
 | importacion | `importacion`, `marcacion`, `cambio_importacion`, `dia_siga`, `trabajador` | Sí, lee `trabajador` |
 | asistencia | `ajuste_dia`, `marcacion`, `dia_siga`, `importacion`, `trabajador`, `grupo_control` | Sí, solo lee |
 | vacaciones | `goce_vacacional`, `parametro` (claves `vac_`), `marcacion`, `importacion`, `trabajador` | Sí, solo lee |
+| calidad | `marcacion`, `importacion` | Sí, solo lee (no tiene tablas propias) |
 | incidencias | `marcacion`, `trabajador` | Sí, solo lee (no tiene tablas propias) |
 | reportes | `importacion`, `cambio_importacion`, `marcacion`, `trabajador` | Sí, solo lee (no tiene tablas propias) |
 | auditoria | `auditoria` | No |

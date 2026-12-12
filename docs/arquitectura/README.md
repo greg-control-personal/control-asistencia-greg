@@ -1,7 +1,6 @@
-# Diagramas de la arquitectura actual (v0.4.0)
+# Diagramas de la arquitectura actual (v0.5.0)
 
-Sacados del código el 12/12/2026, no de la documentación anterior. Describen lo que **existe hoy**; el módulo de calidad de
-datos todavía no está.
+Sacados del código el 12/12/2026, no de la documentación anterior. Describen lo que **existe hoy**.
 
 | Diagrama | Archivo |
 |---|---|

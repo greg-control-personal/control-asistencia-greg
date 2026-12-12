@@ -48,6 +48,8 @@ resumen:
 
 ### Q. Panel de calidad de datos y conciliación con el SIGA desglosada (Jhayssson) [prioridad 1]
 
+**Implementado el 12/12/2026 (v0.5.0, ADR-010).**
+
 - **Indicadores:** % de marcas manuales, marcas impares, días sin marca, rebotes depurados y motivos
   sin clasificar, por trabajador, grupo y mes.
 - **Conciliación de horas con el SIGA desglosada por causa** (feriados, vacaciones, refrigerio, marcas

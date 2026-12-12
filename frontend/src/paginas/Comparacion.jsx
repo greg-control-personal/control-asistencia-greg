@@ -46,7 +46,7 @@ export default function Comparacion() {
             </tbody>
             <tfoot><tr><th>Total</th><th className="col-barras" /><th className="num">{horas(tot.siga)}</th><th className="num">{horas(tot.prop)}</th><th /><th /></tr></tfoot>
           </table>
-          <p className="leyenda-linea"><span className="muestra muestra-siga" />SIGA<span className="muestra muestra-prop" />Reglas propuestas. Pulse una fila para ver de qué días sale la diferencia.</p>
+          <p className="leyenda-linea"><span className="muestra muestra-siga" />SIGA<span className="muestra muestra-prop" />Reglas propuestas. Pulse una fila para ver de qué días sale la diferencia, o vea <a href="#/calidad">las causas de todos</a>.</p>
           <div className="acciones-pie"><a className="boton" href={`/api/exportar/comparacion.csv${qs({ desde, hasta })}`}>Descargar comparación (CSV)</a>
             <a className="boton boton-texto" href={`/api/exportar/detalle.csv${qs({ desde, hasta })}`}>Descargar detalle de todos (CSV)</a></div>
         </>

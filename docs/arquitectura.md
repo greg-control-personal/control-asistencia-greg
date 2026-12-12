@@ -53,6 +53,7 @@ flowchart TB
 | Importación SIGA | Leer reportes, reemplazar por rango, detectar cambios | RF4, RNF13 | Alexis |
 | Asistencia | Emparejar marcas, calcular horas y clasificar el día; compensaciones | RF5, RF6 | Alexis |
 | Vacaciones | Goces con su expediente, saldos por periodo, conciliación con el SIGA y Excel | RF5, RF6 | Alexis |
+| Calidad de datos | Causas de la diferencia con el SIGA, indicadores y casos poco comunes ([ADR-010](decisiones/ADR-010-calidad-de-datos.md)) | RF9, RF10 | Jhayssson |
 | Incidencias | Marcas manuales, catálogo de motivos, días "a revisar", alertas | RF7, RF8, RF9 | Jhayssson |
 | Reportes | Reportes con filtros, PDF/Excel, dashboard | RF10, RF11 | Jhayssson |
 | Auditoría | Registro de cambios (incluidos los cambios detectados entre importaciones) | RF12, RNF16 | Jhayssson |

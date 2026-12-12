@@ -2,6 +2,7 @@ import { enviarArchivo } from './http/enrutador.js';
 import { SITUACIONES } from './modulos/personal/servicio.js';
 import { TIPOS_AJUSTE } from './modulos/asistencia/servicio.js';
 import { ESTADOS } from './modulos/asistencia/motor.js';
+import { libroCalidad } from './modulos/calidad/excel.js';
 import { libroConsolidado, libroCierre } from './modulos/vacaciones/excel.js';
 
 export function registrarRutas(r, s, cfg) {
@@ -73,6 +74,14 @@ export function registrarRutas(r, s, cfg) {
   r.get('/api/exportar/vacaciones/:dni', async (ctx) => {
     const d = await s.vacaciones.deTrabajador(ctx.params.dni, ctx.consulta.corte);
     enviarArchivo(ctx.res, `vacaciones_${d.trabajador.dni}_${d.corte}.xlsx`, XLSX, libroConsolidado(d));
+  });
+
+  // Calidad de datos
+  r.get('/api/calidad', (ctx) => s.calidad.panel(...rango(ctx)));
+  r.get('/api/calidad/causas/:causa', (ctx) => s.calidad.diasDeCausa(ctx.params.causa, ...rango(ctx)));
+  r.get('/api/exportar/calidad.xlsx', async (ctx) => {
+    const [d, h] = rango(ctx);
+    enviarArchivo(ctx.res, `calidad_${d}_${h}.xlsx`, XLSX, libroCalidad(await s.calidad.panel(d, h)));
   });
 
   // Incidencias, reportes y auditoría

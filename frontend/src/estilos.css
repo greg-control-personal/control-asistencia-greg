@@ -210,6 +210,26 @@ main { padding: .5rem 2rem 3rem; }
 .avisos-lista li { display: flex; justify-content: space-between; gap: 1.5rem; padding: .6rem 1rem; border-bottom: 1px solid var(--linea-suave); } .avisos-lista li:last-child { border-bottom: 0; }
 .calculo { background: var(--acento-claro); border-radius: var(--radio); padding: .6rem .85rem; } .calculo p { margin: .1rem 0; } .calculo .tenue { color: var(--tinta-suave); font-size: .9rem; }
 
+/* ---------- Calidad de datos ---------- */
+:root { --de-mas: #00897b; --de-menos: #b4531f; }
+.actualizando { opacity: .6; }
+.comparativo { flex-wrap: wrap; } .comparativo dd.sin-resolver { color: var(--obs-t); }
+.tabla-causas { margin-top: .75rem; }
+.col-causa { width: 42%; } .tabla-causas td { vertical-align: middle; } .etiqueta-pendiente { margin-left: .5rem; }
+.barra-causa { position: relative; height: 16px; }
+.barra-causa::before { content: ''; position: absolute; left: var(--cero); top: -7px; bottom: -7px; width: 1px; background: #a9b5bc; }
+.barra-causa span { position: absolute; top: 0; height: 100%; min-width: 2px; }
+.barra-causa .de-mas { background: var(--de-mas); border-radius: 0 4px 4px 0; }
+.barra-causa .de-menos { background: var(--de-menos); border-radius: 4px 0 0 4px; }
+.barra-causa .pendiente, .muestra-pendiente { background: repeating-linear-gradient(135deg, var(--de-mas) 0 2px, #fff 2px 6px); border: 1px solid var(--de-mas); border-radius: 0 4px 4px 0; }
+.muestra-demas { background: var(--de-mas); } .muestra-demenos { background: var(--de-menos); }
+.casos { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.casos > li { background: var(--panel); border: 1px solid var(--linea); border-left: 4px solid #c99a1c; border-radius: var(--radio); padding: .75rem 1rem; }
+.casos p { margin: 0; max-width: 90ch; } .caso-titulo { font-weight: 600; }
+.caso-pie { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; margin-top: .35rem; font-size: .88rem; } .caso-pie summary { cursor: pointer; color: var(--acento-osc); } .caso-pie ul { margin: .25rem 0; padding-left: 1.1rem; }
+.col-revisar { width: 18%; } td.col-revisar { white-space: nowrap; }
+.barra-revisar { display: inline-block; width: 6.5rem; height: 10px; margin-right: .5rem; } .barra-revisar i { display: block; height: 100%; background: var(--de-mas); border-radius: 0 4px 4px 0; }
+
 /* ---------- Pantallas angostas ---------- */
 @media (max-width: 960px) {
   .marco { grid-template-columns: minmax(0, 1fr); } .lateral { min-width: 0; }

@@ -23,6 +23,8 @@ Sistema externo: **SIGA** (fuente de las marcaciones).
 | CU16 | Registrar, corregir o quitar vacaciones a mano | Responsable | Vacaciones | Alta | Implementado (v0.4) |
 | CU17 | Consultar la cuenta de un trabajador y descargarla en Excel | Responsable | Vacaciones | Alta | Implementado (v0.4) |
 | CU18 | Generar el cierre de año de vacaciones | Responsable | Vacaciones | Alta | Implementado (v0.4) |
+| CU19 | Ver por qué difieren el SIGA y el sistema, por causa y por día | Responsable | Calidad de datos | Alta | Implementado (v0.5) |
+| CU20 | Revisar los indicadores de calidad y los casos poco comunes | Responsable | Calidad de datos | Media | Implementado (v0.5) |
 
 ## CU06 — Importar reportes del SIGA (detalle)
 **Precondición:** la responsable exportó del SIGA el "Reporte de marcaciones" de uno o más trabajadores.

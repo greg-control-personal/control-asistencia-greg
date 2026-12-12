@@ -27,3 +27,4 @@ Estado: **Confirmada** (dicha por la responsable) · **Provisional** (supuesto d
 | RN21 | El periodo se cuenta desde la fecha de ingreso y se goza al cumplir el año. Puede cambiarse a año calendario. | Por confirmar |
 | RN22 | Las vacaciones con expediente justifican el día aunque el SIGA no las tenga. Sin expediente, no. | Propuesta |
 | RN23 | Se avisa, sin bloquear, cuando: falta el expediente; marcó asistencia en vacaciones; al SIGA le faltan días; los días del documento no coinciden; se excede el saldo o el máximo en pedidos cortos; o se goza antes de generar el derecho. | Propuesta |
+| RN24 | Las horas de los días por revisar no cuentan como corregidas: se informan aparte, como diferencia sin resolver. | Propuesta |

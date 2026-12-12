@@ -1,0 +1,175 @@
+Base de datos actualizada a la versión de esquema 3
+Modo demo: 8 trabajadores ficticios y 16 reportes cargados.
+▶ causas de la diferencia
+  ✔ un día calculado se reparte en salidas y refrigerio, en ese orden (4.1024ms)
+  ✔ si el SIGA usó otras marcas, la parte que no se explica va a horario o marcas distintas (0.2976ms)
+  ✔ feriados, vacaciones, días por revisar y días sin reporte del SIGA (0.5116ms)
+  ✔ un ajuste vigente es su propia causa; uno desactualizado no (0.2896ms)
+  ✔ suma exacta con 5000 días al azar, incluidos segundos y deudas arbitrarias (96.2805ms)
+✔ causas de la diferencia (103.5944ms)
+▶ indicadores
+  ✔ las vacaciones no cuentan como marcas manuales problemáticas y los motivos raros se señalan (0.9328ms)
+✔ indicadores (1.1116ms)
+▶ casos que conviene revisar
+  ✔ un mes normal, con fallas sueltas, no señala nada (4.6152ms)
+  ✔ falla del biométrico: varios con marcas incompletas el mismo día (3.743ms)
+  ✔ casi nadie marcó: se sugiere un feriado sin registrar, no una falla (3.1147ms)
+  ✔ la misma hora al segundo: 3 veces en 30 días sí; repartidas en el año, no (2.7174ms)
+  ✔ muchas marcas manuales frente a los demás, sin contar vacaciones (1.7799ms)
+  ✔ pico mensual: se compara al trabajador consigo mismo (6.2669ms)
+  ✔ cuartiles y límite de Tukey (0.1907ms)
+✔ casos que conviene revisar (23.185ms)
+✔ con la demo completa la diferencia cuadra al minuto, coincide con la comparación y se puede abrir por causa (525.1483ms)
+Respaldo antes de actualizar la base: <temporal>\ca-4Ljq0N\respaldos\asistencia_20261212_150447_antes-de-migrar.sqlite
+La base actual está dañada; se guarda una copia sin procesar.
+✔ los tramos importados se unen si se tocan y se cortan en el día de la importación (2.8097ms)
+✔ un mes sin importar entre dos importaciones no genera faltas ni deuda (47.1165ms)
+✔ los días sin importar no gastan la compensación de fin de semana (0.4844ms)
+✔ Semana Santa y los 16 feriados de cada año (0.4373ms)
+✔ el esquema de la versión 1 está congelado (los cambios van en migraciones.js) (1.393ms)
+✔ una base de la v0.2.0 se respalda y recibe los feriados que faltan sin perder los editados (65.1466ms)
+✔ un programa antiguo no abre una base más nueva (2.5769ms)
+✔ restaurar devuelve exactamente lo que tenía el respaldo, aunque el sistema se haya cortado de golpe (101.7754ms)
+✔ no se restaura si el sistema está abierto ni si la copia está dañada (33.2626ms)
+✔ se puede restaurar aunque la base actual esté dañada (39.3544ms)
+✔ CARPETA_DATOS relativa se entiende desde config.env, también con tildes y ñ (4.391ms)
+✔ cli: crear-usuario guarda la contraseña escrita y restaurar pide confirmación (1108.6227ms)
+✔ lee los tres formatos del SIGA y corrige tildes dañadas (23.5814ms)
+✔ importar dos veces lo mismo no duplica ni registra cambios falsos (31.8432ms)
+✔ detecta marcas que desaparecieron del SIGA y agrega al trabajador nuevo como pendiente (46.0099ms)
+✔ un ajuste queda desactualizado si las marcas del día cambian (44.8112ms)
+✔ solo se calculan los días cubiertos por una importación (10.1348ms)
+✔ día normal de oficina: descuenta el refrigerio no marcado (2.1867ms)
+✔ tardanza fuera de la tolerancia se cuenta desde la hora de entrada (0.3349ms)
+✔ las salidas intermedias se descuentan (pares entrada-salida) (0.2595ms)
+✔ marcas impares o más de 6 quedan por revisar y no se calculan (0.3484ms)
+✔ los rebotes del biométrico cuentan como una sola marca (0.1943ms)
+✔ vacaciones registradas como marca manual no generan deuda (0.3519ms)
+✔ los feriados no generan deuda (0.1831ms)
+✔ limpieza: el sábado trabajado compensa el siguiente día laborable sin marcas (3.8854ms)
+✔ los motivos se clasifican sin importar tildes ni mayúsculas (2.3554ms)
+✔ la configuración de oficina se lee de un archivo externo y los datos quedan fuera del programa (7.4009ms)
+✔ las migraciones se aplican una sola vez (6.1621ms)
+✔ respaldo y copia anonimizada sin DNI ni nombres reales (176.2869ms)
+▶ Cómputo de días de un goce
+  ✔ un bloque largo cuenta días calendario (lunes 06 a jueves 16 de julio = 11) (3.3932ms)
+  ✔ los feriados dentro del goce también se cuentan (27 jul – 02 ago = 7 días, 3 hábiles) (1.1914ms)
+  ✔ SERVIR: jueves + viernes suman también sábado y domingo (4 días) (1.1517ms)
+  ✔ registrar "jue 14, vie 15, sáb 16 y dom 17" como rango da lo mismo (4 días) (0.2017ms)
+  ✔ un viernes suelto cuesta 3 días (0.1377ms)
+  ✔ un lunes suelto cuesta 1 día (la regla solo mira el viernes) (0.1356ms)
+  ✔ viernes y lunes pedidos por separado cuestan lo mismo que el puente completo (4) (0.17ms)
+  ✔ HUECO DE LA REGLA: jueves y lunes por separado cuestan 2 y el fin de semana queda libre (0.249ms)
+  ✔ medio día cuenta 0.5 (0.1873ms)
+  ✔ fechas invertidas se rechazan (0.3962ms)
+  ✔ medio día de viernes: ¿arrastra el sábado y el domingo? (parámetro finDeSemanaEnMedioDia) (0.1326ms) # TODO
+  ✔ goce que termina el jueves anterior a un viernes feriado: ¿se suma el fin de semana largo? (0.1094ms) # TODO
+  ✔ "permiso a cuenta de vacaciones" descuenta igual que vacaciones (0.0858ms) # TODO
+✔ Cómputo de días de un goce (9.7912ms)
+▶ Regla del viernes en bloques largos (DISCREPANCIA a resolver)
+  ✔ caso A con la configuración por defecto: 13–31 oct 2025 (termina viernes) = 19, como el Excel (0.2765ms)
+  ✔ el mismo goce con la lectura literal de SERVIR ("siempre") daría 21 (0.2164ms)
+✔ Regla del viernes en bloques largos (DISCREPANCIA a resolver) (0.6543ms)
+▶ Cuenta de un trabajador
+  ✔ caso A (ficticio): 19 + 11 = 30 en el periodo 2024-2025, saldo 0, sin alertas (15.1274ms)
+  ✔ caso A con la regla "siempre": avisa que los días declarados no coinciden y que se pasa del tope (0.4594ms)
+  ✔ caso B (ficticio): 1 + 4 + 1 = 6, saldo 24, 4 días hábiles en fracciones (0.3297ms)
+  ✔ días declarados mal sumados (olvidaron el fin de semana) generan alerta (0.1994ms)
+  ✔ más de 30 días en un periodo genera TOPE_EXCEDIDO (0.4202ms)
+  ✔ más de 7 días hábiles en fracciones genera FRACCIONAMIENTO_EXCEDIDO (0.3343ms)
+  ✔ dos expedientes que cubren el mismo día generan SOLAPAMIENTO (0.25ms)
+  ✔ sin periodo indicado, el goce va al periodo más antiguo con saldo (0.4723ms)
+  ✔ goce que cruza dos periodos: ¿se parte o va completo al primero? (0.067ms) # TODO
+  ✔ regímenes 276, 728 y CAS: ¿mismas reglas? (0.0512ms) # TODO
+✔ Cuenta de un trabajador (18.1938ms)
+▶ Periodos desde la fecha de ingreso
+  ✔ cada año de servicio es un periodo y el derecho se genera al cumplirlo (0.4234ms)
+  ✔ gozar antes de generar el derecho se marca como ADELANTO (0.2488ms)
+  ✔ al cierre de año distingue saldo por gozar y saldo acumulado por más de un año (0.7234ms)
+  ✔ confirmar si el periodo se cuenta desde la fecha de ingreso o por año calendario y cómo se etiqueta (0.1324ms) # TODO
+✔ Periodos desde la fecha de ingreso (1.7695ms)
+▶ Conciliación con el SIGA
+  ✔ dos semanas de vacaciones en el SIGA sin expediente forman un solo bloque propuesto (1.158ms)
+  ✔ un día del expediente en el que el trabajador marcó asistencia genera alerta (0.6204ms)
+  ✔ un día hábil sin vacaciones entre dos bloques sí los separa (0.1932ms)
+✔ Conciliación con el SIGA (2.3635ms)
+✔ un feriado en medio no parte las vacaciones en dos bloques (1.3716ms)
+✔ quien ingresó un 1 de enero tiene periodos de un solo año (1.3116ms)
+✔ los días se describen como en el Excel de la oficina (0.4003ms)
+✔ caso A: 19 + 11 = 30, saldo 0; caso B: 1 + 4 + 1 = 6, saldo 24 (17.6384ms)
+✔ A: las vacaciones del SIGA se proponen como bloque y desaparecen al confirmarlas con su expediente (37.6781ms)
+✔ B: avisa una sola vez si marcó asistencia en días del goce, y no cuenta los medios días (23.9226ms)
+✔ C y D: días mal sumados y saldo excedido (7.3038ms)
+✔ E: el cierre de año separa lo que está por gozar, lo acumulado y lo que aún no se genera (5.0475ms)
+✔ un goce con expediente justifica el día que el SIGA no registró; sin expediente, no (14.097ms)
+✔ rechaza fechas inválidas, goces repetidos y periodos ajenos, y pide elegir si nada alcanza (11.0998ms)
+✔ cambiar una regla recalcula los saldos y los valores inválidos se rechazan (5.5475ms)
+✔ todo cambio queda en la auditoría y editar al trabajador no borra su fecha de ingreso (5.3386ms)
+✔ los libros de Excel tienen los datos, las fórmulas y escapan caracteres especiales (10.1621ms)
+✔ la copia para desarrollo no lleva expedientes ni fecha de ingreso, y la tabla nueva existe también en MySQL (83.6934ms)
+ℹ tests 89
+ℹ suites 8
+ℹ pass 83
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 6
+ℹ duration_ms 1619.3749
+ℹ start of coverage report
+ℹ --------------------------------------------------------------------------------------
+ℹ file              | line % | branch % | funcs % | uncovered lines
+ℹ --------------------------------------------------------------------------------------
+ℹ src               |        |          |         | 
+ℹ  anonimizar.js    | 100.00 |    89.47 |   80.00 | 
+ℹ  aplicacion.js    | 100.00 |   100.00 |   50.00 | 
+ℹ  cli.js           |  84.00 |    57.14 |   71.43 | 51-52 74-82 85-87 91-92
+ℹ  config.js        | 100.00 |   100.00 |  100.00 | 
+ℹ  db               |        |          |         | 
+ℹ   esquema.js      | 100.00 |   100.00 |  100.00 | 
+ℹ   index.js        |  92.31 |    50.00 |  100.00 | 12
+ℹ   migraciones.js  | 100.00 |    83.33 |  100.00 | 
+ℹ   mysql.js        |  12.50 |   100.00 |    0.00 | 5-32
+ℹ   preparar.js     | 100.00 |   100.00 |  100.00 | 
+ℹ   sqlite.js       | 100.00 |    90.91 |  100.00 | 
+ℹ  demo.js          | 100.00 |    77.78 |  100.00 | 
+ℹ  feriados.js      | 100.00 |   100.00 |  100.00 | 
+ℹ  http             |        |          |         | 
+ℹ   enrutador.js    |  40.54 |   100.00 |   61.54 | 21-44 50-55 58-60 63-65 67-74
+ℹ  modulos          |        |          |         | 
+ℹ   asistencia      |        |          |         | 
+ℹ    cobertura.js   | 100.00 |   100.00 |  100.00 | 
+ℹ    motor.js       | 100.00 |    98.89 |  100.00 | 
+ℹ    servicio.js    |  89.86 |    77.61 |   81.82 | 39-45 108-109 140-145
+ℹ   auditoria       |        |          |         | 
+ℹ    servicio.js    | 100.00 |    66.67 |  100.00 | 
+ℹ   calidad         |        |          |         | 
+ℹ    excel.js       | 100.00 |    87.50 |  100.00 | 
+ℹ    motor.js       | 100.00 |    92.31 |  100.00 | 
+ℹ    servicio.js    | 100.00 |    96.15 |  100.00 | 
+ℹ   importacion     |        |          |         | 
+ℹ    lectorSiga.js  |  89.01 |    82.61 |   94.44 | 81-90
+ℹ    servicio.js    |  94.78 |    87.69 |   89.66 | 103 106-108 111-112
+ℹ   incidencias     |        |          |         | 
+ℹ    servicio.js    |  57.89 |   100.00 |   33.33 | 7-10 13-16
+ℹ   personal        |        |          |         | 
+ℹ    servicio.js    |  84.09 |    78.57 |   60.00 | 9-12 15-17
+ℹ   reglas          |        |          |         | 
+ℹ    servicio.js    |  51.90 |    82.35 |   66.67 | 14-29 33-36 39-40 47-52 56-63 66-67
+ℹ   reportes        |        |          |         | 
+ℹ    servicio.js    |  67.39 |    88.89 |   45.45 | 3-5 30-36 39-43
+ℹ   seguridad       |        |          |         | 
+ℹ    servicio.js    |  79.25 |    63.64 |   54.55 | 21-23 26-29 47-50
+ℹ   vacaciones      |        |          |         | 
+ℹ    excel.js       | 100.00 |    60.53 |   83.33 | 
+ℹ    motor.js       |  97.21 |    96.72 |  100.00 | 131-136
+ℹ    servicio.js    | 100.00 |    92.91 |   96.30 | 
+ℹ  respaldo.js      |  59.38 |    66.67 |   75.00 | 20-32
+ℹ  restaurar.js     |  95.29 |    76.92 |   87.50 | 80-83
+ℹ  rutas.js         |  86.00 |   100.00 |    1.92 | 16-19 71-72 75-76 83-84 92-93 96-97
+ℹ  semilla.js       | 100.00 |   100.00 |  100.00 | 
+ℹ  tiempo.js        | 100.00 |   100.00 |  100.00 | 
+ℹ  xlsx.js          | 100.00 |    87.88 |  100.00 | 
+ℹ --------------------------------------------------------------------------------------
+ℹ all files         |  90.09 |    88.07 |   79.01 | 
+ℹ --------------------------------------------------------------------------------------
+ℹ end of coverage report

@@ -14,11 +14,12 @@ import Comparacion from './paginas/Comparacion.jsx';
 import Configuracion from './paginas/Configuracion.jsx';
 import Historial from './paginas/Historial.jsx';
 import Vacaciones from './paginas/Vacaciones.jsx';
+import Calidad from './paginas/Calidad.jsx';
 import './estilos.css';
 
 const MENU = [
   ['inicio', 'Inicio'], ['revisar', 'Días por revisar'], ['asistencia', 'Asistencia por trabajador'], ['vacaciones', 'Vacaciones'], ['importar', 'Importar del SIGA'],
-  ['personal', 'Personal'], ['comparacion', 'Comparación con el SIGA'], ['historial', 'Historial y cambios'], ['configuracion', 'Reglas y configuración'],
+  ['personal', 'Personal'], ['comparacion', 'Comparación con el SIGA'], ['calidad', 'Calidad de datos'], ['historial', 'Historial y cambios'], ['configuracion', 'Reglas y configuración'],
 ];
 
 function SelectorMes() {
@@ -77,7 +78,7 @@ function App() {
   const salir = async () => { await api.del('/api/sesion').catch(() => {}); setSesion(null); };
   const [pag, param] = partes;
   const PAGINAS = { inicio: Inicio, revisar: PorRevisar, asistencia: Asistencia, vacaciones: Vacaciones, importar: Importar, personal: Personal,
-    comparacion: Comparacion, historial: Historial, configuracion: Configuracion };
+    comparacion: Comparacion, calidad: Calidad, historial: Historial, configuracion: Configuracion };
   const Pagina = PAGINAS[pag] || Inicio;
   return (
     <ProveedorPeriodo>
