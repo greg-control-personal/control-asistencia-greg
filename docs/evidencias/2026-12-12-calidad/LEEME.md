@@ -9,4 +9,6 @@ Demuestra que cada hora de diferencia con el SIGA tiene una causa y que la suma 
 - La suma exacta se probó además con 5000 días generados al azar, y cada regla de detección tiene su prueba.
 - En Microsoft Excel, la columna de comprobación del libro exportado da 0.00 en todos los trabajadores.
 
+- `imagenes/`: diagramas de la arquitectura con los diez módulos, para el informe.
+
 Falta: ajustar los umbrales con los datos de la oficina. La demo solo genera dos casos poco comunes; los demás se comprobaron con pruebas.
