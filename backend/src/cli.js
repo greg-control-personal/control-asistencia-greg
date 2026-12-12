@@ -10,12 +10,14 @@ import { crearServicioSeguridad } from './modulos/seguridad/servicio.js';
 import { respaldar } from './respaldo.js';
 import { listarRespaldos, revisarRespaldo, restaurar } from './restaurar.js';
 import { exportarAnonimizado } from './anonimizar.js';
+import { crearServicioAuditoria } from './modulos/auditoria/servicio.js';
 
 const AYUDA = `Comandos:
   crear-usuario <usuario> "<Nombre completo>"   Crea un usuario (pide la contraseña)
   respaldar [motivo]                             Copia de seguridad de la base (SQLite)
   respaldos                                      Lista los respaldos disponibles
   restaurar [número o archivo]                   Vuelve a un respaldo (el sistema debe estar cerrado)
+  verificar-auditoria                            Comprueba que nadie haya alterado el historial
   exportar-anonimizado [archivo]                 Copia sin DNI ni nombres, para desarrollo
   esperar [segundos]                             Espera a que el sistema responda
   version                                        Versión del programa y del esquema
@@ -70,6 +72,15 @@ const COMANDOS = {
     const fin = await restaurar(cfg, r.ruta);
     console.log('Respaldo restaurado y verificado.', fin.previo ? `La base anterior quedó en ${path.basename(fin.previo)}` : '');
   },
+  // Código de salida 1 si el historial fue alterado
+  'verificar-auditoria': () => conBase(async (db) => {
+    const v = await crearServicioAuditoria(db, cfg).verificar(); const r = v.respaldos;
+    console.log(v.integro ? `Historial íntegro: ${v.registros} registros. Código ${v.codigo || '(vacío)'}` : `ATENCIÓN: el historial fue alterado (${v.registros} registros).`);
+    for (const p of v.problemas) console.log(' -', p.mensaje);
+    console.log(`Respaldos comparados: ${r.revisados} (coinciden ${r.coinciden}${r.restaurados ? `, anteriores a una restauración ${r.restaurados}` : ''}${r.sinSello ? `; sin sello por ser más antiguos ${r.sinSello}` : ''}).`);
+    for (const m of r.ilegibles) console.log(' -', m);
+    if (!v.integro) process.exitCode = 1;
+  }),
   async esperar() {
     const limite = Date.now() + Number(a1 || 40) * 1000;
     do {

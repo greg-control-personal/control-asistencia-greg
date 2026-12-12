@@ -5,8 +5,8 @@ import { fechaLarga } from '../util.js';
 
 const PESTANAS = [['cambios', 'Cambios detectados en el SIGA'], ['importaciones', 'Importaciones'], ['auditoria', 'Registro de acciones']];
 
-export default function Historial() {
-  const [pest, setPest] = useState('cambios');
+export default function Historial({ consulta }) {
+  const [pest, setPest] = useState(consulta.ver || 'cambios');
   return (
     <div className="pagina">
       <h1 className="titulo-pagina">Historial y cambios</h1>
@@ -61,6 +61,26 @@ function Importaciones() {
   );
 }
 
+/** Estado del historial: cada registro está encadenado con el anterior, así que cualquier alteración se nota. */
+function Integridad() {
+  const { datos: v, error, cargando, recargar } = useDatos(() => api.get('/api/auditoria/verificar'), []);
+  if (error) return <ErrorAviso error={error} />;
+  if (!v) return <p className="nota">Verificando el historial…</p>;
+  const r = v.respaldos;
+  return (
+    <section className={`integridad ${v.integro ? 'bien' : 'mal'}`} aria-live="polite">
+      <div>
+        <p className="integridad-titulo">{v.integro ? 'Historial íntegro' : 'El historial fue alterado'}</p>
+        {v.integro ? <p>{v.registros === 1 ? '1 registro verificado' : `${v.registros} registros verificados`}{r.revisados ? ` y comparados con ${r.revisados} ${r.revisados === 1 ? 'respaldo' : 'respaldos'}` : ''}. Nadie los cambió ni borró{v.selladoDesde ? ` desde el ${fechaLarga(v.selladoDesde)}` : ''}.</p>
+          : <><ul>{v.problemas.slice(0, 8).map((p, i) => <li key={i}>{p.mensaje}</li>)}</ul>{v.problemas.length > 8 && <p>Y {v.problemas.length - 8} más.</p>}<p>Avise a los desarrolladores y no borre los respaldos: permiten saber qué cambió.</p></>}
+        {r.ilegibles.map((m) => <p key={m} className="tenue">{m}</p>)}
+      </div>
+      <div className="integridad-codigo">{v.codigo && <><span className="tenue">Código actual</span><code>{v.codigo}</code></>}
+        <button className="boton" onClick={recargar} disabled={cargando}>{cargando ? 'Verificando…' : 'Verificar otra vez'}</button></div>
+    </section>
+  );
+}
+
 function Auditoria() {
   const { datos, error, cargando } = useDatos(() => api.get('/api/auditoria'), []);
   if (cargando && !datos) return <Cargando />;
@@ -68,12 +88,18 @@ function Auditoria() {
   const ACC = { INICIO_SESION: 'Inició sesión', IMPORTACION_SIGA: 'Importó reportes del SIGA', AJUSTE_DIA: 'Ajustó un día', AJUSTE_QUITADO: 'Quitó un ajuste',
     TRABAJADOR_CREADO: 'Agregó un trabajador', TRABAJADOR_EDITADO: 'Editó un trabajador', REGLAS_GRUPO: 'Cambió las reglas de un grupo', FERIADO_AGREGADO: 'Agregó un feriado',
     FERIADO_QUITADO: 'Quitó un feriado', MOTIVO_REGLA: 'Cambió el catálogo de motivos', MOTIVO_REGLA_QUITADA: 'Quitó una regla de motivos', PARAMETROS: 'Cambió parámetros',
-    CAMBIOS_REVISADOS: 'Marcó cambios como revisados', CAMBIO_CLAVE: 'Cambió su contraseña' };
+    CAMBIOS_REVISADOS: 'Marcó cambios como revisados', CAMBIO_CLAVE: 'Cambió su contraseña',
+    VACACIONES_REGISTRADAS: 'Registró vacaciones', VACACIONES_EDITADAS: 'Editó vacaciones', VACACIONES_QUITADAS: 'Quitó vacaciones', VACACIONES_PARAMETROS: 'Cambió las reglas de vacaciones',
+    RESPALDO_RESTAURADO: 'Restauró un respaldo', AUDITORIA_SELLADA: 'Se empezó a proteger el historial' };
   const resumen = (a) => { try { const d = JSON.parse(a.detalle); return d.dni ? `DNI ${d.dni}${d.fecha ? `, ${fechaLarga(d.fecha)}` : ''}${d.tipo ? `, ${d.tipo.toLowerCase()}` : ''}` : d.codigo || d.archivos?.length && `${d.archivos.length} archivo(s), ${fechaLarga(d.desde)} al ${fechaLarga(d.hasta)}` || ''; } catch { return ''; } };
   return (
+    <>
+    <Integridad />
     <table className="tabla">
       <thead><tr><th>Fecha y hora</th><th>Usuario</th><th>Acción</th><th>Detalle</th></tr></thead>
       <tbody>{datos.map((a) => <tr key={a.id}><td className="nowrap">{fechaLarga(a.ts)} {a.ts.slice(11, 16)}</td><td>{a.usuario}</td><td>{ACC[a.accion] || a.accion}</td><td className="tenue">{resumen(a)}</td></tr>)}</tbody>
     </table>
+    {datos.length >= 200 && <p className="nota">Se muestran los 200 más recientes. La verificación revisa todos.</p>}
+    </>
   );
 }

@@ -97,4 +97,5 @@ export function registrarRutas(r, s, cfg) {
     enviarArchivo(ctx.res, `comparacion_siga_${d}_${h}.csv`, 'text/csv; charset=utf-8', await s.reportes.comparacionCsv(d, h));
   });
   r.get('/api/auditoria', () => s.auditoria.listar());
+  r.get('/api/auditoria/verificar', () => s.auditoria.verificar());
 }

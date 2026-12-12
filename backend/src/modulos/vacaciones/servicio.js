@@ -152,8 +152,8 @@ export function crearServicioVacaciones(db, reglas, auditoria) {
           await t.run('DELETE FROM parametro WHERE clave = ?', [`vac_${k}`]);
           await t.run('INSERT INTO parametro (clave, valor) VALUES (?, ?)', [`vac_${k}`, String(v)]);
         }
+        await auditoria.registrar(usuario, 'VACACIONES_PARAMETROS', limpios, t);
       });
-      await auditoria.registrar(usuario, 'VACACIONES_PARAMETROS', limpios);
     },
     async deTrabajador(dni, corte) { return cuenta(await trabajador(dni), await contexto(corte)); },
     /** Todos los trabajadores activos: bloques por confirmar, saldos y avisos. Es también el reporte de cierre de año. */
@@ -175,22 +175,29 @@ export function crearServicioVacaciones(db, reglas, auditoria) {
     async registrar(dni, g, usuario) {
       const v = await evaluarParaGuardar(await trabajador(dni), g);
       const origen = g.origen === 'SIGA' ? 'SIGA' : 'MANUAL';
-      const r = await db.run(`INSERT INTO goce_vacacional (periodo, desde, hasta, medio_dia, dias_declarados, expediente, fecha_registro, observacion, dni, origen, creado_por, creado_en)
+      const id = await db.tx(async (t) => {
+        const r = await t.run(`INSERT INTO goce_vacacional (periodo, desde, hasta, medio_dia, dias_declarados, expediente, fecha_registro, observacion, dni, origen, creado_por, creado_en)
         VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`, [...columnas(v.limpio), dni, origen, usuario, ahora()]);
-      await auditoria.registrar(usuario, 'VACACIONES_REGISTRADAS', { id: r.id, dni, origen, ...v.limpio });
-      return { id: r.id, computados: v.computo.computados, periodo: v.limpio.periodo };
+        await auditoria.registrar(usuario, 'VACACIONES_REGISTRADAS', { id: r.id, dni, origen, ...v.limpio }, t);
+        return r.id;
+      });
+      return { id, computados: v.computo.computados, periodo: v.limpio.periodo };
     },
     async editar(id, g, usuario) {
       const actual = await goceExistente(id);
       const v = await evaluarParaGuardar(await trabajador(actual.dni), g, actual.id);
-      await db.run('UPDATE goce_vacacional SET periodo=?, desde=?, hasta=?, medio_dia=?, dias_declarados=?, expediente=?, fecha_registro=?, observacion=? WHERE id=?', [...columnas(v.limpio), actual.id]);
-      await auditoria.registrar(usuario, 'VACACIONES_EDITADAS', { id: actual.id, dni: actual.dni, antes: aGoce(actual), despues: v.limpio });
+      await db.tx(async (t) => {
+        await t.run('UPDATE goce_vacacional SET periodo=?, desde=?, hasta=?, medio_dia=?, dias_declarados=?, expediente=?, fecha_registro=?, observacion=? WHERE id=?', [...columnas(v.limpio), actual.id]);
+        await auditoria.registrar(usuario, 'VACACIONES_EDITADAS', { id: actual.id, dni: actual.dni, antes: aGoce(actual), despues: v.limpio }, t);
+      });
       return { id: actual.id, computados: v.computo.computados, periodo: v.limpio.periodo };
     },
     async quitar(id, usuario) {
       const actual = await goceExistente(id);
-      await db.run('DELETE FROM goce_vacacional WHERE id = ?', [actual.id]);
-      await auditoria.registrar(usuario, 'VACACIONES_QUITADAS', { dni: actual.dni, ...aGoce(actual) });
+      await db.tx(async (t) => {
+        await t.run('DELETE FROM goce_vacacional WHERE id = ?', [actual.id]);
+        await auditoria.registrar(usuario, 'VACACIONES_QUITADAS', { dni: actual.dni, ...aGoce(actual) }, t);
+      });
     },
     /** Para el cálculo de asistencia: fecha -> expediente, solo de días completos con sustento. */
     async diasConSustento(dni) {

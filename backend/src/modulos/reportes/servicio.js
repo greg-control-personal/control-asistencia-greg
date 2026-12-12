@@ -7,22 +7,23 @@ const hm = (min) => {
 const celda = (v) => { const s = String(v ?? ''); return /[",\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
 const csv = (filas) => '﻿' + filas.map((f) => f.map(celda).join(',')).join('\r\n');
 
-export function crearServicioReportes(db, asistencia, vacaciones = null, { anonimizar = false } = {}) {
+export function crearServicioReportes(db, asistencia, vacaciones = null, auditoria = null, { anonimizar = false } = {}) {
   return {
     async inicio(desde, hasta) {
-      const [trab, pend, imp, cambios, manuales, vacacionesPorConfirmar] = await Promise.all([
+      const [trab, pend, imp, cambios, manuales, vacacionesPorConfirmar, historialIntegro] = await Promise.all([
         db.get("SELECT COUNT(*) AS n FROM trabajador WHERE estado = 'ACTIVO'"),
         db.get("SELECT COUNT(*) AS n FROM trabajador WHERE estado = 'PENDIENTE'"),
         db.all('SELECT i.realizada_en, i.archivo, i.tipo, i.dni, t.nombres, i.marcas, i.agregadas, i.eliminadas FROM importacion i LEFT JOIN trabajador t ON t.dni = i.dni ORDER BY i.id DESC LIMIT 5'),
         db.get('SELECT COUNT(*) AS n FROM cambio_importacion WHERE revisado = 0'),
         db.get('SELECT COUNT(*) AS n FROM marcacion WHERE manual = 1 AND fecha BETWEEN ? AND ?', [desde, hasta]),
         vacaciones ? vacaciones.porConfirmar() : 0,
+        auditoria ? auditoria.estaIntegro() : true,
       ]);
       const comp = await asistencia.comparacion(desde, hasta);
       const suma = (k) => comp.reduce((s, c) => s + (c[k] || 0), 0);
       const estados = {};
       for (const c of comp) for (const [e, n] of Object.entries(c.por_estado)) estados[e] = (estados[e] || 0) + n;
-      return { trabajadores: Number(trab.n), pendientes: Number(pend.n), cambiosPendientes: Number(cambios.n), marcasManuales: Number(manuales.n), vacacionesPorConfirmar,
+      return { trabajadores: Number(trab.n), pendientes: Number(pend.n), cambiosPendientes: Number(cambios.n), marcasManuales: Number(manuales.n), vacacionesPorConfirmar, historialIntegro,
         revisar: suma('revisar'), tardanzas: suma('tardanzas'), deuda_min: suma('deuda_min'), deuda_siga_min: suma('deuda_siga_min'),
         estados, ultimasImportaciones: imp, peores: comp.sort((a, b) => b.revisar - a.revisar).slice(0, 5).map((c) => ({ dni: c.dni, nombres: c.nombres, revisar: c.revisar, deuda_min: c.deuda_min })) };
     },

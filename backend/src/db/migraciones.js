@@ -6,6 +6,7 @@
 import { ahora } from '../tiempo.js';
 import { agregarFeriados } from '../feriados.js';
 import { sentenciaTabla } from './esquema.js';
+import { sellarHistorial } from '../modulos/auditoria/servicio.js';
 
 export const MIGRACIONES = [
   { version: 1, descripcion: 'Esquema inicial (v0.1)', aplicar: (db) => db.crearEsquema() },
@@ -17,6 +18,7 @@ export const MIGRACIONES = [
       creado_por: 'txt(50)', creado_en: 'ts' }));
     await db.run('CREATE INDEX ix_goce_dni ON goce_vacacional (dni, desde)');
   } },
+  { version: 4, descripcion: 'Historial de acciones encadenado', aplicar: sellarHistorial },
 ];
 export const VERSION_ESQUEMA = MIGRACIONES.at(-1).version;
 

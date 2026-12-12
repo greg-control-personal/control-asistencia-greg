@@ -1,4 +1,4 @@
-# Diagramas de la arquitectura actual (v0.5.0)
+# Diagramas de la arquitectura actual (v0.6.0)
 
 Sacados del código el 12/12/2026, no de la documentación anterior. Describen lo que **existe hoy**.
 

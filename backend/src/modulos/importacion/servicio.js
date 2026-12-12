@@ -94,9 +94,9 @@ export function crearServicioImportacion(db, personal, auditoria) {
               agregadas: w.agregadas.length, eliminadas: w.eliminadas.length, diasSiga: w.diasSiga, importacion: imp.id });
           }
         }
+        await auditoria.registrar(usuario, 'IMPORTACION_SIGA', { desde, hasta, archivos: archivos.map((a) => a.nombre), resultado: resumen.map(({ empleado, ...r }) => r) }, t);
         return resumen;
       });
-      await auditoria.registrar(usuario, 'IMPORTACION_SIGA', { desde, hasta, archivos: archivos.map((a) => a.nombre), resultado: resultado.map(({ empleado, ...r }) => r) });
       return resultado;
     },
     async historial() {
@@ -108,8 +108,10 @@ export function crearServicioImportacion(db, personal, auditoria) {
         ${soloPendientes ? 'WHERE c.revisado = 0' : ''} ORDER BY c.importacion_id DESC, c.fecha, c.hora`);
     },
     async marcarCambiosRevisados(ids, usuario) {
-      for (const id of ids || []) await db.run('UPDATE cambio_importacion SET revisado = 1 WHERE id = ?', [id]);
-      await auditoria.registrar(usuario, 'CAMBIOS_REVISADOS', { ids });
+      await db.tx(async (t) => {
+        for (const id of ids || []) await t.run('UPDATE cambio_importacion SET revisado = 1 WHERE id = ?', [id]);
+        await auditoria.registrar(usuario, 'CAMBIOS_REVISADOS', { ids }, t);
+      });
     },
   };
 }

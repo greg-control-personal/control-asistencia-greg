@@ -28,3 +28,4 @@ Estado: **Confirmada** (dicha por la responsable) · **Provisional** (supuesto d
 | RN22 | Las vacaciones con expediente justifican el día aunque el SIGA no las tenga. Sin expediente, no. | Propuesta |
 | RN23 | Se avisa, sin bloquear, cuando: falta el expediente; marcó asistencia en vacaciones; al SIGA le faltan días; los días del documento no coinciden; se excede el saldo o el máximo en pedidos cortos; o se goza antes de generar el derecho. | Propuesta |
 | RN24 | Las horas de los días por revisar no cuentan como corregidas: se informan aparte, como diferencia sin resolver. | Propuesta |
+| RN25 | El historial de acciones no se puede modificar ni borrar. El sistema verifica que esté completo y avisa si fue alterado. | Propuesta |

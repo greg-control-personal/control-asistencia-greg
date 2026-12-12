@@ -61,6 +61,8 @@ resumen:
 
 ### S. Integridad y operación (los dos) [prioridad 2]
 
+**Implementado el 12/12/2026 (v0.3.0 y v0.6.0, ADR-008 y ADR-011).** Falta probar la instalación en la oficina.
+
 - **Restauración de un respaldo probada de punta a punta.** El IQ03 la declara "cumple"; si no existe,
   se implementa.
 - **Auditoría encadenada con hash** y el comando `cli.js verificar-auditoria`.

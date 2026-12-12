@@ -29,7 +29,7 @@ sequenceDiagram
     end
     IMP->>BD: reemplaza dia_siga
   end
-  IMP->>AUD: IMPORTACION_SIGA (fuera de la transacción)
+  IMP->>AUD: IMPORTACION_SIGA (misma transacción)
   IMP-->>UI: resumen por trabajador
 ```
 

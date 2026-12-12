@@ -133,6 +133,8 @@ erDiagram
     txt usuario
     txt accion
     texto detalle "JSON"
+    txt hash_previo "sello del registro anterior"
+    txt hash "SHA-256, desde la migración 4"
   }
   esquema_version {
     ent version PK

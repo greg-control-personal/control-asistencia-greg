@@ -72,7 +72,7 @@ flowchart TB
 | `motivo_regla` | Catálogo normalizado (VACACIONES, FALLA DEL BIOMÉTRICO…) y sus palabras clave |
 | `ajuste_dia` | Decisiones de la responsable (confirmar compensación, justificar). **Nunca** lo pisa una importación |
 | `goce_vacacional` | Vacaciones por trabajador: fechas, periodo, expediente del SISGEDO y días que dice el documento ([ADR-009](decisiones/ADR-009-cuenta-de-vacaciones.md)) |
-| `usuario`, `auditoria` | Seguridad y trazabilidad |
+| `usuario`, `auditoria` (encadenada, [ADR-011](decisiones/ADR-011-historial-encadenado.md)) | Seguridad y trazabilidad |
 
 ## 4. Regla de importación
 Ver [ADR-002](decisiones/ADR-002-siga-fuente-de-verdad.md): el SIGA manda sobre las marcaciones; cada importación

@@ -6,7 +6,7 @@ flowchart TB
   subgraph PC["PC de la oficina (Windows, sin administrador)"]
     NAV["Navegador<br/>React 19, 10 secciones"]
     subgraph NODE["Proceso Node.js 22.13+ (node:http, sin dependencias)"]
-      ENR["enrutador.js + rutas.js<br/>49 endpoints /api"]
+      ENR["enrutador.js + rutas.js<br/>50 endpoints /api"]
       SEG["seguridad"]
       PER["personal"]
       REG["reglas"]
@@ -19,7 +19,7 @@ flowchart TB
       AUD["auditoria"]
       RES["respaldo.js<br/>diario"]
     end
-    CLI["cli.js<br/>crear-usuario, respaldar, restaurar,<br/>exportar-anonimizado, version"]
+    CLI["cli.js<br/>crear-usuario, respaldar, restaurar,<br/>verificar-auditoria, version"]
     BD[("SQLite<br/>asistencia.sqlite")]
     COP[("respaldos/<br/>30 copias diarias")]
   end
@@ -40,6 +40,7 @@ flowchart TB
   PER & REG & IMP & ASI & VAC --> AUD
   NODE -- "consultas SQL" --> BD
   BD -- "VACUUM INTO" --> COP
+  COP -. "testigo del historial" .-> AUD
   CLI --> BD
 ```
 

@@ -18,7 +18,7 @@ Sistema externo: **SIGA** (fuente de las marcaciones).
 | CU11 | Normalizar motivos de marcas manuales | Responsable | Incidencias | Media | Implementado (v0.1) |
 | CU12 | Consultar el historial mensual de un trabajador | Responsable | Reportes | Alta | Implementado (v0.1) |
 | CU13 | Generar reportes y exportarlos (CSV; vacaciones en Excel) | Responsable | Reportes | Alta | Implementado (v0.1) |
-| CU14 | Consultar la auditoría de cambios | Responsable | Auditoría | Media | Implementado (v0.1) |
+| CU14 | Consultar el historial de acciones y verificar que no fue alterado | Responsable | Auditoría | Media | Implementado (v0.1; verificación en v0.6) |
 | CU15 | Confirmar las vacaciones del SIGA con su expediente | Responsable | Vacaciones | Alta | Implementado (v0.4) |
 | CU16 | Registrar, corregir o quitar vacaciones a mano | Responsable | Vacaciones | Alta | Implementado (v0.4) |
 | CU17 | Consultar la cuenta de un trabajador y descargarla en Excel | Responsable | Vacaciones | Alta | Implementado (v0.4) |

@@ -4,7 +4,7 @@ Contrasta el código con `CLAUDE.md`, `docs/` y lo declarado en el IQ03. No se c
 Evidencias: [`docs/evidencias/2026-12-12-auditoria/`](evidencias/2026-12-12-auditoria/). Diagramas: [`docs/arquitectura/`](arquitectura/README.md).
 
 > **Actualización del mismo día (v0.3.0, rama `fix/correcciones-base`):** H1, H2, H3, H4, H7, H8 y H9 están corregidos y probados.
-> Siguen pendientes H5 (anonimización) y H6 (auditoría con hash). Este documento conserva el diagnóstico original.
+> H6 (auditoría con hash) se corrigió en la v0.6.0. Sigue pendiente H5 (anonimización). Este documento conserva el diagnóstico original.
 > La versión explicada en lenguaje sencillo está en `Estado-del-sistema-y-mejoras.docx`.
 
 ## Resumen

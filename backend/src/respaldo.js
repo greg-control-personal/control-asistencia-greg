@@ -8,7 +8,8 @@ const marca = () => ahora().replace(/[-:]/g, '').replace(' ', '_');
 export async function respaldar(db, cfg, motivo = 'manual') {
   if (db.dialecto !== 'sqlite') throw new Error('Con MySQL use mysqldump (ver docs/despliegue.md).');
   fs.mkdirSync(cfg.respaldos, { recursive: true });
-  const destino = path.join(cfg.respaldos, `asistencia_${marca()}_${motivo}.sqlite`);
+  const base = `asistencia_${marca()}_`; let destino = path.join(cfg.respaldos, `${base}${motivo}.sqlite`);
+  for (let i = 2; fs.existsSync(destino); i++) destino = path.join(cfg.respaldos, `${base}${i}_${motivo}.sqlite`); // dos en el mismo segundo
   await db.respaldarEn(destino);
   const viejos = fs.readdirSync(cfg.respaldos).filter((f) => f.endsWith('_diario.sqlite')).sort();
   for (const f of viejos.slice(0, Math.max(0, viejos.length - cfg.respaldosConservar))) fs.rmSync(path.join(cfg.respaldos, f));

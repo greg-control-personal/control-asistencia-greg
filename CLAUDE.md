@@ -60,11 +60,11 @@ Educación de Lambayeque (GRED). La usa una sola persona, la responsable del ár
   - `calidad`: `motor.js` (causas de la diferencia con el SIGA, indicadores, casos poco comunes) y `excel.js` (ADR-010);
   - `incidencias`: días por revisar;
   - `reportes`: comparación con el SIGA y CSV;
-  - `auditoria`.
+  - `auditoria`: historial encadenado con hash (`cadena.js`, ADR-011); todo cambio se registra con `registrar(..., t)` en su misma transacción.
 - **Otros archivos del backend:** `config.js`, `db/` (esquema, sqlite, mysql, migraciones),
   `respaldo.js`, `anonimizar.js`, `tiempo.js` (hora local), `cli.js`, `servidor.js`, `rutas.js`,
   `semilla.js`.
-- **Pruebas:** `backend/test/*.test.js`, 83 pruebas (y 6 `todo` con reglas de vacaciones por confirmar) con `node --test test/*.test.js`.
+- **Pruebas:** `backend/test/*.test.js`, 103 pruebas (y 6 `todo` con reglas de vacaciones por confirmar) con `node --test test/*.test.js`.
 - **Herramientas:**
   - `scripts/generar-demo.js` y `scripts/empaquetar.js`;
   - `instalacion/windows/*.bat` (deben guardarse en CRLF y ASCII);

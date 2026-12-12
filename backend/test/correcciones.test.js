@@ -121,6 +121,11 @@ test('restaurar devuelve exactamente lo que tenía el respaldo, aunque el sistem
   assert.equal(revisarRespaldo(r.previo).marcas, 388, 'la base anterior queda guardada completa');
   assert.equal((await restaurar(cortada, r.previo, 't')).marcas, 388, 'y se puede deshacer');
 });
+test('dos respaldos en el mismo segundo no chocan', async () => {
+  const cfg = carpeta(); const db = abrirSqlite(cfg.sqlite); await prepararBase(db, cfg);
+  for (let i = 0; i < 3; i++) await respaldar(db, cfg, 'diario');
+  assert.equal(listarRespaldos(cfg).length, 3); assert.ok(listarRespaldos(cfg).every((r) => r.fecha)); await db.cerrar();
+});
 test('no se restaura si el sistema está abierto ni si la copia está dañada', async () => {
   const cfg = carpeta(); const db = abrirSqlite(cfg.sqlite); await prepararBase(db, cfg);
   await crearServicioAuditoria(db).registrar('t', 'MARCA', {});

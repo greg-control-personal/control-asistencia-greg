@@ -25,12 +25,14 @@ export function crearServicioPersonal(db, auditoria) {
       const estado = t.grupo ? (t.estado === 'INACTIVO' ? 'INACTIVO' : 'ACTIVO') : 'PENDIENTE';
       const valores = [t.nombres.trim().toUpperCase(), t.situacion_laboral || 'POR DEFINIR', t.unidad || '', t.grupo || null, estado];
       const existe = await db.get('SELECT dni FROM trabajador WHERE dni = ?', [dni]);
-      if (existe) await db.run('UPDATE trabajador SET nombres=?, situacion_laboral=?, unidad=?, grupo=?, estado=? WHERE dni=?', [...valores, dni]);
-      else await db.run('INSERT INTO trabajador (nombres, situacion_laboral, unidad, grupo, estado, dni, creado_en) VALUES (?,?,?,?,?,?,?)',
-        [...valores, dni, ahora()]);
-      // Si la petición no trae el dato, se conserva el que había
-      if (t.fecha_ingreso !== undefined) await db.run('UPDATE trabajador SET fecha_ingreso = ? WHERE dni = ?', [ingreso, dni]);
-      await auditoria.registrar(usuario, existe ? 'TRABAJADOR_EDITADO' : 'TRABAJADOR_CREADO', { dni, grupo: t.grupo, situacion: t.situacion_laboral, ingreso: t.fecha_ingreso });
+      await db.tx(async (tx) => {
+        if (existe) await tx.run('UPDATE trabajador SET nombres=?, situacion_laboral=?, unidad=?, grupo=?, estado=? WHERE dni=?', [...valores, dni]);
+        else await tx.run('INSERT INTO trabajador (nombres, situacion_laboral, unidad, grupo, estado, dni, creado_en) VALUES (?,?,?,?,?,?,?)',
+          [...valores, dni, ahora()]);
+        // Si la petición no trae el dato, se conserva el que había
+        if (t.fecha_ingreso !== undefined) await tx.run('UPDATE trabajador SET fecha_ingreso = ? WHERE dni = ?', [ingreso, dni]);
+        await auditoria.registrar(usuario, existe ? 'TRABAJADOR_EDITADO' : 'TRABAJADOR_CREADO', { dni, grupo: t.grupo, situacion: t.situacion_laboral, ingreso: t.fecha_ingreso }, tx);
+      });
     },
     /** Si el DNI no existe, se crea como pendiente de clasificar (sin grupo no se calcula). */
     async asegurar(t, dni, nombres, unidad) {

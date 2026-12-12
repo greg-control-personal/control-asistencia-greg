@@ -99,14 +99,18 @@ export function crearServicioAsistencia(db, reglas, auditoria, vacaciones = null
       if (!nota?.trim()) throw new ErrorHttp(400, 'Escriba el motivo o sustento del ajuste');
       const marcas = (await db.all('SELECT hora, manual FROM marcacion WHERE dni = ? AND fecha = ?', [dni, fecha])).map((m) => ({ ...m, manual: Number(m.manual) === 1 }));
       const { limpias } = depurar(marcas, (await reglas.parametros()).rebote_segundos);
-      await db.run('DELETE FROM ajuste_dia WHERE dni = ? AND fecha = ?', [dni, fecha]);
-      await db.run('INSERT INTO ajuste_dia (dni, fecha, tipo, nota, marcas_firma, usuario, creado_en) VALUES (?,?,?,?,?,?,?)',
-        [dni, fecha, tipo, nota.trim(), firmaMarcas(limpias), usuario, ahora()]);
-      await auditoria.registrar(usuario, 'AJUSTE_DIA', { dni, fecha, tipo, nota });
+      await db.tx(async (t) => {
+        await t.run('DELETE FROM ajuste_dia WHERE dni = ? AND fecha = ?', [dni, fecha]);
+        await t.run('INSERT INTO ajuste_dia (dni, fecha, tipo, nota, marcas_firma, usuario, creado_en) VALUES (?,?,?,?,?,?,?)',
+          [dni, fecha, tipo, nota.trim(), firmaMarcas(limpias), usuario, ahora()]);
+        await auditoria.registrar(usuario, 'AJUSTE_DIA', { dni, fecha, tipo, nota }, t);
+      });
     },
     async quitarAjuste(dni, fecha, usuario) {
-      await db.run('DELETE FROM ajuste_dia WHERE dni = ? AND fecha = ?', [dni, fecha]);
-      await auditoria.registrar(usuario, 'AJUSTE_QUITADO', { dni, fecha });
+      await db.tx(async (t) => {
+        await t.run('DELETE FROM ajuste_dia WHERE dni = ? AND fecha = ?', [dni, fecha]);
+        await auditoria.registrar(usuario, 'AJUSTE_QUITADO', { dni, fecha }, t);
+      });
     },
     async porRevisar(desde, hasta) {
       validarRango(desde, hasta);

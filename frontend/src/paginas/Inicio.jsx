@@ -12,6 +12,7 @@ export default function Inicio() {
   if (cargando && !d) return <Cargando />;
   if (error) return <ErrorAviso error={error} />;
   const pendientes = [
+    d.historialIntegro === false && { n: '!', texto: 'El historial de acciones fue alterado', detalle: 'Alguien cambió o borró registros por fuera del sistema.', accion: 'Ver qué pasó', href: '#/historial?ver=auditoria' },
     d.revisar > 0 && { n: d.revisar, texto: d.revisar === 1 ? 'día necesita revisión' : 'días necesitan revisión', detalle: 'Marcas impares, días sin marcas o ajustes que quedaron desactualizados.', accion: 'Revisar días', href: '#/revisar' },
     d.cambiosPendientes > 0 && { n: d.cambiosPendientes, texto: d.cambiosPendientes === 1 ? 'marca cambió en el SIGA' : 'marcas cambiaron en el SIGA', detalle: 'Aparecieron o desaparecieron respecto a una importación anterior.', accion: 'Ver cambios', href: '#/historial' },
     d.pendientes > 0 && { n: d.pendientes, texto: d.pendientes === 1 ? 'trabajador sin grupo de control' : 'trabajadores sin grupo de control', detalle: 'Llegaron en una importación; sin grupo no se calcula su asistencia.', accion: 'Clasificar', href: '#/personal?estado=PENDIENTE' },

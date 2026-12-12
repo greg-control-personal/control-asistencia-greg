@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { RAIZ } from '../src/config.js';
 import { abrirSqlite } from '../src/db/sqlite.js';
-import { sembrar } from '../src/semilla.js';
+import { prepararBase } from '../src/db/preparar.js';
 import { leerReporteSiga, arreglarTexto } from '../src/modulos/importacion/lectorSiga.js';
 import { crearServicioAuditoria } from '../src/modulos/auditoria/servicio.js';
 import { crearServicioReglas } from '../src/modulos/reglas/servicio.js';
@@ -16,7 +16,7 @@ const DEMO = path.join(RAIZ, '..', 'datos-demo');
 const archivo = (carpeta, n) => ({ nombre: n, contenido: fs.readFileSync(path.join(DEMO, carpeta, n)).toString('base64') });
 
 async function preparar() {
-  const db = abrirSqlite(':memory:'); await db.crearEsquema(); await sembrar(db);
+  const db = abrirSqlite(':memory:'); await prepararBase(db, { modo: 'demo' });
   const auditoria = crearServicioAuditoria(db); const reglas = crearServicioReglas(db, auditoria);
   const personal = crearServicioPersonal(db, auditoria);
   return { db, personal, importacion: crearServicioImportacion(db, personal, auditoria), asistencia: crearServicioAsistencia(db, reglas, auditoria) };

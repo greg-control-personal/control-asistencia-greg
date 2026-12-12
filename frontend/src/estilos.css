@@ -230,6 +230,12 @@ main { padding: .5rem 2rem 3rem; }
 .col-revisar { width: 18%; } td.col-revisar { white-space: nowrap; }
 .barra-revisar { display: inline-block; width: 6.5rem; height: 10px; margin-right: .5rem; } .barra-revisar i { display: block; height: 100%; background: var(--de-mas); border-radius: 0 4px 4px 0; }
 
+/* ---------- Integridad del historial ---------- */
+.integridad { display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; flex-wrap: wrap; background: var(--panel); border: 1px solid var(--linea); border-left: 4px solid var(--ok-t); border-radius: var(--radio); padding: .9rem 1.1rem; margin-bottom: 1rem; }
+.integridad > div:first-child { flex: 1 1 22rem; } .integridad p, .integridad ul { margin: .1rem 0; } .integridad ul { padding-left: 1.2rem; }
+.integridad-titulo { font-weight: 600; font-size: 1.05rem; color: var(--ok-t); } .integridad.mal { border-left-color: var(--rev-t); background: #fdf5f2; } .integridad.mal .integridad-titulo { color: var(--rev-t); }
+.integridad-codigo { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; } .integridad-codigo code { font-size: 1rem; font-weight: 600; letter-spacing: .04em; }
+
 /* ---------- Pantallas angostas ---------- */
 @media (max-width: 960px) {
   .marco { grid-template-columns: minmax(0, 1fr); } .lateral { min-width: 0; }

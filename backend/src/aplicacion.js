@@ -19,7 +19,7 @@ export async function crearAplicacion(cfg) {
   const db = await abrirBD(cfg);
   const migradas = await prepararBase(db, cfg);
   if (migradas.length) console.log('Base de datos actualizada a la versión de esquema', migradas.at(-1));
-  const auditoria = crearServicioAuditoria(db);
+  const auditoria = crearServicioAuditoria(db, cfg);
   const reglas = crearServicioReglas(db, auditoria);
   const personal = crearServicioPersonal(db, auditoria);
   const vacaciones = crearServicioVacaciones(db, reglas, auditoria);
@@ -31,7 +31,7 @@ export async function crearAplicacion(cfg) {
     importacion: crearServicioImportacion(db, personal, auditoria),
     incidencias: crearServicioIncidencias(db, reglas),
     calidad: crearServicioCalidad(db, asistencia, reglas),
-    reportes: crearServicioReportes(db, asistencia, vacaciones),
+    reportes: crearServicioReportes(db, asistencia, vacaciones, auditoria),
   };
   const enrutador = crearEnrutador({ publico: cfg.publico, sesiones: s.sesiones });
   registrarRutas(enrutador, s, cfg);

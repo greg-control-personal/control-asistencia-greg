@@ -124,6 +124,13 @@ En producción se usa **SQLite**: toda la base es un solo archivo, `datos\asiste
 | Manual | `herramientas\respaldar.bat` | `datos\respaldos\` |
 | **Fuera de la PC** | Semanal | USB del área o carpeta de red **autorizada por TI**. En USB, comprimido con contraseña (7-Zip, AES-256) |
 
+### Verificar el historial
+En *Historial y cambios → Registro de acciones* se ve si alguien alteró el historial. También por comando, desde `app\backend`:
+```bat
+node src\cli.js verificar-auditoria
+```
+Los respaldos son el testigo de esta verificación ([ADR-011](decisiones/ADR-011-historial-encadenado.md)): no los borre a mano.
+
 ## 7. ¿Centralizar la base o subirla a Git?
 
 **No a Git, ni siquiera cifrada** ([ADR-007](decisiones/ADR-007-datos-reales-fuera-de-git.md)). Las razones:

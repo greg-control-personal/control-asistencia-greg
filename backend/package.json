@@ -1,6 +1,6 @@
 {
   "name": "control-asistencia-greg-backend",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "private": true,
   "description": "Backend del Sistema de Control Interno de Asistencia - GRED Lambayeque",
   "type": "module",

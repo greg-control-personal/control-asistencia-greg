@@ -6,7 +6,7 @@ grupo de trabajadores (oficina, limpieza…) y clasifica cada día: normal, tard
 feriado, compensación de fin de semana. No modifica el SIGA: los datos entran en una sola dirección.
 
 > Proyecto de prácticas pre profesionales (USS) — Alexis Martin Chang Montenegro y Jhayssson Styven Requejo Huaman.
-> **Estado: prototipo funcional (v0.5).** Las reglas marcadas como provisionales deben validarse con la responsable del área.
+> **Estado: prototipo funcional (v0.6).** Las reglas marcadas como provisionales deben validarse con la responsable del área.
 
 ## Probarlo en 1 minuto (modo demo, datos ficticios)
 Requisito: **Node.js 22.13 o superior** (se recomienda la versión LTS más reciente). No necesita MySQL ni `npm install`.
@@ -34,7 +34,7 @@ Ambientes, versiones, actualizaciones, respaldos y nombre local: [docs/despliegu
 | Personal | Padrón: grupo de control, situación laboral, trabajadores pendientes de clasificar |
 | Comparación con el SIGA | Horas por recuperar según el SIGA y según las reglas, y de qué días sale la diferencia |
 | Calidad de datos | Por qué difieren el SIGA y el sistema (causa por causa), indicadores de las marcas y casos que conviene revisar |
-| Historial y cambios | Importaciones, marcas que cambiaron en el SIGA y registro de acciones (auditoría) |
+| Historial y cambios | Importaciones, marcas que cambiaron en el SIGA y registro de acciones, con verificación de que nadie lo alteró |
 | Reglas y configuración | Horarios y tolerancias por grupo, feriados, catálogo de motivos, parámetros, contraseña |
 
 ## Estructura
@@ -55,7 +55,7 @@ prototipos/     Prueba de concepto inicial en Python
 
 ## Desarrollo
 ```bash
-cd backend && npm test                 # 83 pruebas (y 6 reglas de vacaciones por confirmar): lector del SIGA, motor, importación, ajustes, respaldos, restauración, migraciones, vacaciones, calidad
+cd backend && npm test                 # 103 pruebas (y 6 reglas de vacaciones por confirmar): lector del SIGA, motor, importación, ajustes, respaldos, restauración, migraciones, vacaciones, calidad, historial
 cd frontend && npm install && npm run dev   # recompila la interfaz al guardar; en otra terminal: cd backend && npm run demo
 ```
 Flujo de trabajo con Git y tablero Kanban: [CONTRIBUTING.md](CONTRIBUTING.md).
