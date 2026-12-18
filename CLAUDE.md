@@ -2,6 +2,7 @@
 
 > Este archivo va en la raíz del repositorio. Resume lo que hay que saber para trabajar en el proyecto.
 > El contexto largo (historia, feedback del docente, propuesta de rediseño) está en `docs/contexto/`.
+> **Para retomar el trabajo, lee también `docs/ESTADO-ACTUAL.md`:** qué se hizo, qué falta y en qué rama está.
 
 ## Qué es el sistema
 
@@ -41,40 +42,43 @@ Educación de Lambayeque (GRED). La usa una sola persona, la responsable del ár
 5. **Lo que se pueda desplegar ya, gana.** Las prácticas terminan el **18/12/2026**. No se reescribe el
    stack ni se migra a microservicios.
 
-## Stack y estructura (v0.2.x, verificar contra el código)
+## Stack y estructura (v0.6.0)
 
 - **Backend:** Node.js 22.13+ (`node:http`, `node:sqlite`), sin dependencias de runtime. MySQL es
   opcional vía `mysql2` (`optionalDependencies`) y nunca se probó a fondo.
 - **Frontend:** React 19 compilado con esbuild (`frontend/build.mjs`), servido desde `backend/public/`
   (que está en `.gitignore`).
 - **Base de datos:** SQLite en producción, ubicada en `CARPETA_DATOS`. Respaldo diario con
-  `VACUUM INTO` y retención de 30 copias.
+  `VACUUM INTO` y retención de 30 copias. Restauración con `restaurar.bat` / `cli.js restaurar` (ADR-008).
 - **Arquitectura:** monolito modular. Cada módulo está en `backend/src/modulos/<nombre>/servicio.js`:
   - `seguridad`: login con scrypt y sesión con vencimiento;
   - `personal`: padrón y grupo de control;
   - `reglas`: grupos, feriados, motivos y parámetros;
   - `importacion`: `lectorSiga.js` lee 3 formatos y reemplaza marcas por rango; detecta diferencias;
-  - `asistencia`: `motor.js` (calcularDia, calcularRango, depurar, categoriaMotivo) y los ajustes que se
-    superponen al cálculo con `marcas_firma`;
+  - `asistencia`: `motor.js` (calcularDia, calcularRango, depurar, categoriaMotivo), `cobertura.js` (no calcula
+    periodos sin importar) y los ajustes que se superponen al cálculo con `marcas_firma`;
   - `vacaciones`: `motor.js` (días, periodos, conciliación), goces con expediente y `excel.js` (ADR-009);
   - `calidad`: `motor.js` (causas de la diferencia con el SIGA, indicadores, casos poco comunes) y `excel.js` (ADR-010);
   - `incidencias`: días por revisar;
   - `reportes`: comparación con el SIGA y CSV;
   - `auditoria`: historial encadenado con hash (`cadena.js`, ADR-011); todo cambio se registra con `registrar(..., t)` en su misma transacción.
-- **Otros archivos del backend:** `config.js`, `db/` (esquema, sqlite, mysql, migraciones),
-  `respaldo.js`, `anonimizar.js`, `tiempo.js` (hora local), `cli.js`, `servidor.js`, `rutas.js`,
-  `semilla.js`.
+- **Otros archivos del backend:** `config.js`, `db/` (esquema v1 **congelado**, migraciones 1–4, `preparar.js`,
+  sqlite, mysql), `respaldo.js`, `restaurar.js`, `feriados.js` (Semana Santa calculada), `xlsx.js` (Excel sin
+  dependencias), `anonimizar.js`, `tiempo.js` (hora local), `cli.js`, `servidor.js`, `rutas.js` (50 endpoints), `semilla.js`.
+- **Cambios a la base:** nunca editar `db/esquema.js`; agregar una migración al final de `db/migraciones.js` (una prueba lo vigila).
 - **Pruebas:** `backend/test/*.test.js`, 103 pruebas (y 6 `todo` con reglas de vacaciones por confirmar) con `node --test test/*.test.js`.
 - **Herramientas:**
   - `scripts/generar-demo.js` y `scripts/empaquetar.js`;
   - `instalacion/windows/*.bat` (deben guardarse en CRLF y ASCII);
   - CI en `.github/workflows/`.
-- **Documentación del repositorio** (puede estar desactualizada, así que contrástala con el código):
-  - `docs/arquitectura.md`;
-  - `docs/casos-de-uso.md` (CU01–CU14);
-  - `docs/reglas-de-negocio.md` (RN01–RN16);
+- **Documentación del repositorio** (al día con la v0.6.0):
+  - `docs/ESTADO-ACTUAL.md` (historial de versiones, pendientes, ramas);
+  - `docs/arquitectura.md` y diagramas Mermaid en `docs/arquitectura/`;
+  - `docs/casos-de-uso.md` (CU01–CU20);
+  - `docs/reglas-de-negocio.md` (RN01–RN25);
   - `docs/despliegue.md`;
-  - `docs/decisiones/ADR-001..007`.
+  - `docs/decisiones/ADR-001..011`;
+  - `docs/auditoria-2026-12-12.md` (diagnóstico inicial) y `docs/Estado-del-sistema-y-mejoras.docx` (versión sencilla).
 
 ### Comandos
 
@@ -82,7 +86,11 @@ Educación de Lambayeque (GRED). La usa una sola persona, la responsable del ár
 cd backend && npm run demo        # levanta el sistema con datos-demo
 cd backend && npm test            # pruebas
 cd frontend && node build.mjs     # compila la interfaz hacia backend/public
+cd backend && npm run empaquetar -- --con-node   # paquete de instalación en dist/
+node backend/src/cli.js verificar-auditoria      # integridad del historial
 ```
+
+Cuenta de la demo: `demo` / `demo1234` (datos ficticios).
 
 ## Reglas de negocio clave (el detalle está en docs/reglas-de-negocio.md)
 
@@ -92,7 +100,8 @@ cd frontend && node build.mjs     # compila la interfaz hacia backend/public
 - **SEGURIDAD:** turnos rotativos de 12 h. Hoy **no se calcula**.
 - **FUNCIONARIOS:** se controlan en cuaderno.
 - **Feriados:** no generan deuda.
-- **Vacaciones:** se detectan por la categoría del motivo y no generan deuda.
+- **Vacaciones:** se detectan por la categoría del motivo y no generan deuda. Un goce registrado con expediente también
+  justifica el día aunque el SIGA no lo tenga. Las reglas de cómputo son **provisionales** (RN18–RN23).
 - **Motivos de marcas manuales:** una regla por palabra clave asigna la categoría; cada categoría
   indica si justifica el día completo o solo completa la marca que falta.
 - **Ajustes:** exigen un sustento. Se guardan aparte de las marcas y quedan "desactualizados" si una
@@ -101,7 +110,8 @@ cd frontend && node build.mjs     # compila la interfaz hacia backend/public
   - reemplaza las marcas del rango que cubre el archivo y es idempotente;
   - muestra las diferencias antes de aplicarse;
   - usa el reporte de horas (`HORAS`) solo si no hay marcaciones;
-  - el cálculo se limita a los días que cubre la importación.
+  - el cálculo se limita a los días que cubre la importación, sin los huecos entre dos importaciones.
+- **Días por revisar:** su diferencia con el SIGA se informa como "sin resolver", nunca como horas corregidas.
 
 ## Equipo
 
@@ -111,29 +121,25 @@ cd frontend && node build.mjs     # compila la interfaz hacia backend/public
   el SIGA, reportes y auditoría.
 - El sistema es uno solo: cualquier cambio en el modelo de datos o en el motor afecta a los dos.
 
-## Estado actual (dic. 2026)
+## Estado actual (18/12/2026)
 
-- **Producción.** La beta corre en la PC de la oficina. El instalador `.bat` **no funcionó directo**:
-  se clonó el repositorio con git y se ejecutó desde cmd. Aparte de eso, solo tiene los detalles
-  propios de una beta, y a la responsable le gustó. Falta verificar y documentar exactamente cómo se
-  ejecuta hoy (versión de Node, si hubo `npm install`, dónde está `CARPETA_DATOS`, si los respaldos
-  corren).
-- **Lo que dicen los informes y no está verificado.** El IQ03 dice que se completó un "Sprint 05":
-  cálculo con el catálogo de motivos validado (HU08), respaldo automático con **restauración** (HU09) y
-  una comparación con el cálculo manual de la responsable. Hay que comprobar en el código que existen,
-  sobre todo la restauración.
-- **Feedback del docente:** el sistema "peca de simple"; "un programa de gestión lo hace cualquiera en
-  2 días"; no alcanza para sustentar unas prácticas de Ingeniería de Sistemas.
-- **Plan de cierre** (`docs/contexto/propuesta-rediseno.md`):
-  - **V. Cuenta de vacaciones** con conciliación SIGA / SISGEDO (`docs/contexto/modulo-vacaciones.md`),
-    a cargo de Alexis;
-  - **Q. Panel de calidad de datos** y conciliación desglosada con el SIGA, a cargo de Jhayssson;
-  - **S. Integridad:** restauración de respaldos, auditoría con hash y despliegue real documentado;
-  - **T. Pruebas y diagramas.**
-  - Meta: versión `v1.0.0` instalada en la oficina el jueves 17/12.
+El detalle está en `docs/ESTADO-ACTUAL.md`. En resumen:
+
+- **Versión 0.6.0**, en la rama `feat/auditoria-sellada`. **`main` sigue en la v0.2.0** y nada se subió al remoto.
+- **Hecho:** auditoría del código; correcciones (deuda inventada, feriados, restauración, instaladores, migraciones);
+  **V** cuenta de vacaciones; **Q** calidad de datos; **S** historial encadenado. 103 pruebas pasan.
+- **Producción.** La beta (v0.2.0) corre en la PC de la oficina, instalada con `git clone` porque el instalador viejo
+  fallaba. La v0.6.0 todavía no se instaló allí.
+- **Falta:** confirmar las reglas de vacaciones con la resolución interna; instalar y probar en la oficina; ajustar
+  los umbrales de calidad con datos reales.
+- **Pospuesto por el usuario:** anonimización (H5), limpieza de datos de la laptop y subir a GitHub.
+- **Feedback del docente:** el sistema "pecaba de simple". Los módulos V, Q y S responden a eso: son conciliación
+  entre fuentes con motores de reglas probados.
 - **SISGEDO** (sistema de trámite documentario): **no se integra**. Del expediente solo se guarda el
   número como sustento. Los PDF y Excel de ejemplo que trajo la responsable tienen DNI y nombres reales:
   nunca van al repositorio; para pruebas se usan equivalentes ficticios.
+- **Cómo prefiere trabajar el usuario:** explicaciones sencillas (y un Word con imágenes para presentar),
+  commits locales sin subir.
 
 ## Cómo trabajar aquí
 

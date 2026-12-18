@@ -58,7 +58,7 @@ prototipos/     Prueba de concepto inicial en Python
 cd backend && npm test                 # 103 pruebas (y 6 reglas de vacaciones por confirmar): lector del SIGA, motor, importación, ajustes, respaldos, restauración, migraciones, vacaciones, calidad, historial
 cd frontend && npm install && npm run dev   # recompila la interfaz al guardar; en otra terminal: cd backend && npm run demo
 ```
-Flujo de trabajo con Git y tablero Kanban: [CONTRIBUTING.md](CONTRIBUTING.md).
+Flujo de trabajo con Git y tablero Kanban: [CONTRIBUTING.md](CONTRIBUTING.md). Qué se hizo y qué falta: [docs/ESTADO-ACTUAL.md](docs/ESTADO-ACTUAL.md).
 
 ## Datos personales
 Las marcaciones contienen DNI y nombres (Ley N.° 29733). Nunca se suben archivos del SIGA, bases de datos ni reportes
