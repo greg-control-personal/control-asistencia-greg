@@ -8,7 +8,7 @@
 | Qué | Dónde |
 |---|---|
 | **Repositorio real (con git)** | `C:\Users\sinno\Desktop\control-asistencia-greg` |
-| Rama con todo el trabajo | `feat/puntualidad` (ver la sección 4) |
+| Rama con todo el trabajo | `main`, también en GitHub (ver la sección 4) |
 | Reglas del proyecto | `CLAUDE.md` |
 | Arquitectura en texto | `docs/arquitectura.md` |
 | Diagramas (Mermaid) | `docs/arquitectura/` (contexto, módulos, entidad-relación, secuencias) |
@@ -66,7 +66,7 @@ instalación prueba el paquete y la actualización desde la v0.2.0 (`docs/prueba
    copias "anonimizadas" de la oficina hasta corregirlo.
 8. Limpiar los datos de esta laptop: `C:\ControlAsistencia\datos\asistencia.sqlite` tiene 2 DNI fuera del rango ficticio.
    No borrar nada sin confirmar que la oficina tiene su propia copia.
-9. Subir a GitHub (nada se ha subido) y unir las ramas en `main`.
+9. ~~Subir a GitHub y unir las ramas en `main`~~: hecho el 19/12/2026.
 
 **Mejoras sin urgencia**
 10. Cerrar un mes, para que cambiar una regla no altere meses entregados (pesa más ahora que hay descuentos).
@@ -77,9 +77,8 @@ instalación prueba el paquete y la actualización desde la v0.2.0 (`docs/prueba
 
 - Cada rama sale de la anterior:
   `main` → `docs/contexto-cierre` → `fix/correcciones-base` → `feat/vacaciones` → `feat/calidad-datos` → `feat/auditoria-sellada` → `feat/puntualidad`.
-- **`main` todavía está en la v0.2.0.** Quien abra `main` no verá nada de lo anterior. Para trabajar, usar `feat/puntualidad`
-  o unirla a `main` (es un avance directo: `git switch main && git merge --ff-only feat/puntualidad`).
-- Nada se subió al remoto.
+- El 19/12/2026 `main` avanzó hasta la v0.7.0 (avance directo, sin conflictos) y se subió a GitHub (`origin/main`).
+- Las ramas intermedias quedaron solo en local; su contenido ya está en `main`.
 
 ## 5. Cómo probarlo
 
@@ -99,5 +98,5 @@ En la demo conviene elegir **octubre 2026** arriba a la derecha.
 
 - Explicaciones en lenguaje sencillo; los informes técnicos densos le resultan ilegibles. Para presentar avances, prefiere un Word
   con imágenes.
-- Commits locales, sin subir a GitHub hasta el final.
+- Commits locales; se sube a GitHub cuando el usuario lo pide.
 - Primero que funcione la lógica del programa; la privacidad y la limpieza de datos se ven al final, porque todo se queda en esta PC.
