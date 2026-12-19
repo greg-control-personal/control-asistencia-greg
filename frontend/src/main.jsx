@@ -16,11 +16,12 @@ import Historial from './paginas/Historial.jsx';
 import Vacaciones from './paginas/Vacaciones.jsx';
 import Calidad from './paginas/Calidad.jsx';
 import Papeletas from './paginas/Papeletas.jsx';
+import Llamados from './paginas/Llamados.jsx';
 import './estilos.css';
 
 // El tercer elemento, si existe, es el módulo opcional del que depende la sección: si está apagado, no se muestra.
 const MENU = [
-  ['inicio', 'Inicio'], ['revisar', 'Días por revisar'], ['asistencia', 'Asistencia por trabajador'], ['papeletas', 'Papeletas', 'papeletas'], ['vacaciones', 'Vacaciones'], ['importar', 'Importar del SIGA'],
+  ['inicio', 'Inicio'], ['revisar', 'Días por revisar'], ['asistencia', 'Asistencia por trabajador'], ['papeletas', 'Papeletas', 'papeletas'], ['llamados', 'Llamados de atención', 'llamados'], ['vacaciones', 'Vacaciones'], ['importar', 'Importar del SIGA'],
   ['personal', 'Personal'], ['comparacion', 'Comparación con el SIGA'], ['calidad', 'Calidad de datos'], ['historial', 'Historial y cambios'], ['configuracion', 'Reglas y configuración'],
 ];
 
@@ -41,7 +42,7 @@ function SelectorMes() {
 function Marco({ usuario, modo, version, salir, children, actual, modulos }) {
   return (
     <div className="marco">
-      <nav className="lateral" aria-label="Secciones">
+      <nav className="lateral no-imprimir" aria-label="Secciones">
         <div className="marca">
           <span className="marca-sello" aria-hidden="true" />
           <div><strong>Control de asistencia</strong><span>Oficina de Control de Personal<br />GRED Lambayeque</span></div>
@@ -56,9 +57,9 @@ function Marco({ usuario, modo, version, salir, children, actual, modulos }) {
         </div>
       </nav>
       <div className="contenido">
-        {modo === 'demo' && <div className="franja-demo">Modo demostración: todos los datos son ficticios.</div>}
+        {modo === 'demo' && <div className="franja-demo no-imprimir">Modo demostración: todos los datos son ficticios.</div>}
         {/* Las vacaciones se llevan por periodo, no por mes */}
-        <header className="barra-superior">{actual !== 'vacaciones' && <SelectorMes />}</header>
+        <header className="barra-superior no-imprimir">{actual !== 'vacaciones' && <SelectorMes />}</header>
         <main>{children}</main>
       </div>
     </div>
@@ -83,7 +84,7 @@ function App() {
   const salir = async () => { await api.del('/api/sesion').catch(() => {}); setSesion(null); };
   const [pag, param] = partes;
   const PAGINAS = { inicio: Inicio, revisar: PorRevisar, asistencia: Asistencia, vacaciones: Vacaciones, importar: Importar, personal: Personal,
-    comparacion: Comparacion, calidad: Calidad, historial: Historial, configuracion: Configuracion, papeletas: Papeletas };
+    comparacion: Comparacion, calidad: Calidad, historial: Historial, configuracion: Configuracion, papeletas: Papeletas, llamados: Llamados };
   const opcional = MENU.find(([k]) => k === pag)?.[2];
   const Pagina = (opcional && !modulos.estado[opcional]) ? Inicio : (PAGINAS[pag] || Inicio);
   return (

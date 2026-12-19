@@ -150,6 +150,7 @@ function Parametros() {
       <Campo etiqueta="Marcas repetidas: segundos para considerarlas una sola" ancho="24rem" ayuda="El biométrico a veces registra varias marcas seguidas al mismo toque."><input type="number" min="0" value={p.rebote_segundos} onChange={(e) => setP({ ...p, rebote_segundos: Number(e.target.value) })} /></Campo>
       <Campo etiqueta="Máximo de marcas por día" ancho="24rem" ayuda="Más marcas que este número, o un número impar, deja el día por revisar."><input type="number" min="2" step="2" value={p.max_marcas_dia} onChange={(e) => setP({ ...p, max_marcas_dia: Number(e.target.value) })} /></Campo>
       <Campo etiqueta="Minutos después de la salida que no se señalan" ancho="24rem" ayuda="Pasado este margen, quedarse sin papeleta se señala como permanencia no autorizada. No se paga ni compensa la tardanza."><input type="number" min="0" value={p.margen_permanencia_min} onChange={(e) => setP({ ...p, margen_permanencia_min: Number(e.target.value) })} /></Campo>
+      <Campo etiqueta="Tardanzas al mes para proponer un llamado de atención" ancho="24rem" ayuda="Se usa en el módulo Llamados de atención."><input type="number" min="1" value={p.llamado_umbral_tardanzas} onChange={(e) => setP({ ...p, llamado_umbral_tardanzas: Number(e.target.value) })} /></Campo>
       <button className="boton boton-primario">Guardar parámetros</button>
     </form>
   );

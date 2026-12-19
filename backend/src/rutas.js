@@ -70,6 +70,14 @@ export function registrarRutas(r, s, cfg) {
   r.post('/api/papeletas/:id/anular', (ctx) => s.papeletas.anular(Number(ctx.params.id), ctx.cuerpo.motivo, u(ctx)), pap);
   r.put('/api/regularizacion/:dni/:mes', (ctx) => s.papeletas.decidir(ctx.params.dni, ctx.params.mes, { decision: ctx.cuerpo.decision ?? null, nota: ctx.cuerpo.nota }, u(ctx)), pap);
 
+  // Llamados de atención (módulo opcional)
+  const lla = { modulo: 'llamados' };
+  r.get('/api/llamados', (ctx) => s.llamados.delMes(ctx.consulta.mes), lla);
+  r.post('/api/llamados', (ctx) => s.llamados.generar(ctx.cuerpo.dni, ctx.cuerpo.mes, u(ctx)), lla);
+  r.get('/api/llamados/:id', (ctx) => s.llamados.obtener(Number(ctx.params.id)), lla);
+  r.post('/api/llamados/:id/entregar', (ctx) => s.llamados.entregar(Number(ctx.params.id), ctx.cuerpo.nota, u(ctx)), lla);
+  r.post('/api/llamados/:id/anular', (ctx) => s.llamados.anular(Number(ctx.params.id), ctx.cuerpo.motivo, u(ctx)), lla);
+
   // Vacaciones (las rutas fijas van antes que las que llevan :dni)
   const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
   r.get('/api/vacaciones', (ctx) => s.vacaciones.resumen(ctx.consulta.corte));

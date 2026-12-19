@@ -27,6 +27,11 @@ export const MIGRACIONES = [
     await db.run(sentenciaTabla(db.dialecto, 'regularizacion', { dni: 'txt(8) NOT NULL', mes: 'txt(7) NOT NULL', decision: 'txt(20) NOT NULL', nota: 'texto',
       usuario: 'txt(50)', creado_en: 'ts', '': 'PRIMARY KEY (dni, mes)' }));
   } },
+  { version: 6, descripcion: 'Llamados de atención por tardanzas', aplicar: async (db) => {
+    await db.run(sentenciaTabla(db.dialecto, 'llamado_atencion', { id: 'id', dni: 'txt(8) NOT NULL', mes: 'txt(7) NOT NULL', numero: 'txt(20) NOT NULL', tardanzas: 'ent NOT NULL',
+      umbral: 'ent NOT NULL', detalle: 'texto', estado: 'txt(12) NOT NULL', entregado_en: 'ts', nota: 'texto', creado_por: 'txt(50)', creado_en: 'ts' }));
+    await db.run('CREATE INDEX ix_llamado_mes ON llamado_atencion (mes, dni)');
+  } },
 ];
 export const VERSION_ESQUEMA = MIGRACIONES.at(-1).version;
 

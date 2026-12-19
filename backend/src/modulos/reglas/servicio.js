@@ -58,13 +58,14 @@ export function crearServicioReglas(db, auditoria) {
     },
     async parametros() {
       const ps = Object.fromEntries((await db.all('SELECT clave, valor FROM parametro')).map((p) => [p.clave, p.valor]));
-      return { rebote_segundos: Number(ps.rebote_segundos ?? 60), max_marcas_dia: Number(ps.max_marcas_dia ?? 6), margen_permanencia_min: Number(ps.margen_permanencia_min ?? 60) };
+      return { rebote_segundos: Number(ps.rebote_segundos ?? 60), max_marcas_dia: Number(ps.max_marcas_dia ?? 6), margen_permanencia_min: Number(ps.margen_permanencia_min ?? 60),
+        llamado_umbral_tardanzas: Number(ps.llamado_umbral_tardanzas ?? 3) };
     },
     async guardarParametros(p, usuario) {
       await db.tx(async (t) => {
-        for (const k of ['rebote_segundos', 'max_marcas_dia', 'margen_permanencia_min']) {
+        for (const k of ['rebote_segundos', 'max_marcas_dia', 'margen_permanencia_min', 'llamado_umbral_tardanzas']) {
           if (p[k] === undefined) continue;
-          if (!Number.isFinite(Number(p[k])) || Number(p[k]) < 0) throw new ErrorHttp(400, `Valor inválido para ${k}`);
+          if (!Number.isFinite(Number(p[k])) || Number(p[k]) < (k === 'llamado_umbral_tardanzas' ? 1 : 0)) throw new ErrorHttp(400, `Valor inválido para ${k}`);
           await t.run('DELETE FROM parametro WHERE clave = ?', [k]);
           await t.run('INSERT INTO parametro (clave, valor) VALUES (?, ?)', [k, String(Number(p[k]))]);
         }

@@ -255,3 +255,15 @@ main { padding: .5rem 2rem 3rem; }
 .tabla tr.anulada td { color: var(--tenue); text-decoration: line-through; } .tabla tr.anulada td:last-child { text-decoration: none; }
 .saldo-mes h2 { margin-top: 0; } .saldo-mes .botones { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
 .aviso-error { background: var(--rev-t); }
+.botones-fila { display: flex; gap: .4rem; flex-wrap: wrap; justify-content: flex-end; }
+.memorando { background: var(--panel); max-width: 46rem; margin: 1rem auto; padding: 2.5rem 3rem; border: 1px solid var(--linea); border-radius: var(--radio); }
+.memorando p { text-align: justify; } .memo-numero { font-weight: 700; text-align: center !important; font-size: 1.1rem; letter-spacing: .02em; }
+.memo-cab { display: grid; grid-template-columns: 5rem 1fr; gap: .2rem .75rem; margin: 1.25rem 0; padding-bottom: 1rem; border-bottom: 1px solid var(--linea); }
+.memo-cab dt { font-weight: 600; } .memo-cab dd { margin: 0; } .memo-tabla { margin: 1rem 0; }
+.memo-firmas { display: flex; justify-content: space-between; gap: 2rem; margin-top: 4.5rem; text-align: center; font-size: .9rem; }
+.memo-firmas > div { flex: 1; } .memo-linea { display: block; border-top: 1px solid var(--tinta); margin-bottom: .35rem; }
+@media print {
+  .no-imprimir { display: none !important; }
+  body, .contenido { background: #fff; } .marco { display: block; } .contenido { margin: 0; padding: 0; }
+  .memorando { border: 0; margin: 0; padding: 0; max-width: none; }
+}
