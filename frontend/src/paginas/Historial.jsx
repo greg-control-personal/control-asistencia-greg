@@ -90,7 +90,10 @@ function Auditoria() {
     FERIADO_QUITADO: 'Quitó un feriado', MOTIVO_REGLA: 'Cambió el catálogo de motivos', MOTIVO_REGLA_QUITADA: 'Quitó una regla de motivos', PARAMETROS: 'Cambió parámetros',
     CAMBIOS_REVISADOS: 'Marcó cambios como revisados', CAMBIO_CLAVE: 'Cambió su contraseña',
     VACACIONES_REGISTRADAS: 'Registró vacaciones', VACACIONES_EDITADAS: 'Editó vacaciones', VACACIONES_QUITADAS: 'Quitó vacaciones', VACACIONES_PARAMETROS: 'Cambió las reglas de vacaciones',
-    RESPALDO_RESTAURADO: 'Restauró un respaldo', AUDITORIA_SELLADA: 'Se empezó a proteger el historial' };
+    RESPALDO_RESTAURADO: 'Restauró un respaldo', AUDITORIA_SELLADA: 'Se empezó a proteger el historial',
+    MODULOS: 'Activó u ocultó módulos', PAPELETA_REGISTRADA: 'Registró una papeleta', PAPELETA_ANULADA: 'Anuló una papeleta', REGULARIZACION: 'Decidió cómo regularizar horas',
+    LLAMADO_GENERADO: 'Generó un llamado de atención', LLAMADO_ENTREGADO: 'Entregó un llamado de atención', LLAMADO_ANULADO: 'Anuló un llamado de atención',
+    SUELDO_REGISTRADO: 'Registró un sueldo', SUELDO_QUITADO: 'Quitó un sueldo', DESCUENTO_BASE: 'Cambió la base del descuento' };
   const resumen = (a) => { try { const d = JSON.parse(a.detalle); return d.dni ? `DNI ${d.dni}${d.fecha ? `, ${fechaLarga(d.fecha)}` : ''}${d.tipo ? `, ${d.tipo.toLowerCase()}` : ''}` : d.codigo || d.archivos?.length && `${d.archivos.length} archivo(s), ${fechaLarga(d.desde)} al ${fechaLarga(d.hasta)}` || ''; } catch { return ''; } };
   return (
     <>

@@ -1,0 +1,22 @@
+✔ 1. seguridad: sin sesión todo responde 401; con la clave mala no entra; con la buena, sí (894.5325ms)
+✔ 2. padrón, catálogos y reglas (60.9223ms)
+✔ 3. importación: analiza, aplica, es idempotente y registra los cambios (135.9302ms)
+✔ 4. asistencia: cálculo del mes, ajustes con sustento, días por revisar y comparación con el SIGA (164.6187ms)
+✔ 5. papeletas y regularización del mes (55.8379ms)
+✔ 6. llamados de atención (77.6773ms)
+✔ 7. módulos: apagado responde 403 y desaparece; Descuentos funciona al activarlo (139.5774ms)
+✔ 8. panel de puntualidad y su Excel (551.6259ms)
+✔ 9. vacaciones: cuenta, cálculo, registro, edición y Excel (90.8008ms)
+✔ 10. calidad de datos: la diferencia con el SIGA cuadra al minuto (160.3115ms)
+✔ 11. inicio, incidencias, reportes CSV e historial íntegro (177.5436ms)
+Endpoints probados por HTTP: 71 de 71
+✔ 12. la interfaz se sirve, una ruta con ../ no sale de la carpeta pública y se puede cerrar la sesión (359.0741ms)
+✔ 13. se llamó a todos los endpoints declarados en rutas.js (0.6513ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3303.2287

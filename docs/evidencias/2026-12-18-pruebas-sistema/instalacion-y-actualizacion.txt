@@ -1,0 +1,53 @@
+=== INSTALACIÓN NUEVA
+Carpeta temporal: <temporal>\ca-instalacion-KxPdWU
+
+== Versión nueva: control-asistencia-v0.7.0
+OK    crear el usuario
+OK    versión y esquema: Programa v0.7.0, esquema de base de datos v7, motor sqlite
+OK    el servidor arranca en modo oficina, v0.7.0, solo en 127.0.0.1
+OK    iniciar sesión
+OK    importar 16 reportes del SIGA (ficticios)
+OK    asignar el grupo de cada trabajador del padrón
+OK    asistencia de octubre calculada con el motor nuevo (16 días, saldo del mes)
+OK    módulos opcionales: Descuentos apagado y los demás activos
+OK    panel de puntualidad
+OK    llamados de atención (2 propuestos en octubre)
+OK    la API de Descuentos responde 403 mientras está apagado
+OK    historial íntegro (10 registros, código BFE1-5209-3DFA)
+OK    la interfaz compilada se sirve
+OK    respaldo manual (asistencia_20261218_205322_prueba.sqlite)
+OK    verificar-auditoria: Historial íntegro: 10 registros. Código BFE1-5209-3DFA
+OK    restaurar muestra los respaldos y se puede cancelar sin cambiar nada (2 respaldos)
+
+16 de 16 comprobaciones correctas.
+
+=== ACTUALIZACIÓN DESDE LA v0.2.0 (la que corre hoy en la oficina)
+Carpeta temporal: <temporal>\ca-instalacion-3V4Bq2
+
+== Versión anterior: control-asistencia-v0.2.0
+OK    crear el usuario con la versión anterior (Contraseña (mínimo 8 caracteres): Usuario "prueba" creado.)
+OK    iniciar sesión en la versión anterior
+OK    importar 16 reportes del SIGA (ficticios) en la versión anterior
+OK    padrón con 8 trabajadores
+OK    asignar el grupo de cada trabajador en la versión anterior
+OK    registrar un ajuste en la versión anterior
+
+== Versión nueva: control-asistencia-v0.7.0
+OK    versión y esquema: Programa v0.7.0, esquema de base de datos v7, motor sqlite
+OK    antes de actualizar la base se guardó un respaldo (asistencia_20261218_205324_antes-de-migrar.sqlite)
+OK    el servidor arranca en modo oficina, v0.7.0, solo en 127.0.0.1
+OK    iniciar sesión
+OK    los datos y ajustes de la versión anterior se conservan
+OK    el padrón anterior se conserva con sus grupos (8 trabajadores)
+OK    asistencia de octubre calculada con el motor nuevo (16 días, saldo del mes)
+OK    módulos opcionales: Descuentos apagado y los demás activos
+OK    panel de puntualidad
+OK    llamados de atención (2 propuestos en octubre)
+OK    la API de Descuentos responde 403 mientras está apagado
+OK    historial íntegro (13 registros, código E325-962F-E1A1)
+OK    la interfaz compilada se sirve
+OK    respaldo manual (asistencia_20261218_205326_prueba.sqlite)
+OK    verificar-auditoria: Historial íntegro: 13 registros. Código E325-962F-E1A1
+OK    restaurar muestra los respaldos y se puede cancelar sin cambiar nada (3 respaldos)
+
+22 de 22 comprobaciones correctas.
