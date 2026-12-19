@@ -1,6 +1,8 @@
 # Entidad-relación
 
-Catorce tablas: doce en `backend/src/db/esquema.js` (versión 1, congelada), y `esquema_version` y `goce_vacacional` en `migraciones.js`.
+Dieciocho tablas: doce en `backend/src/db/esquema.js` (versión 1, congelada) y seis en `migraciones.js`: `esquema_version`, `goce_vacacional` (migración 3), `papeleta` y `regularizacion` (5), `llamado_atencion` (6) y `trabajador_sueldo` (7).
+
+> Versión formal para presentar: [diagramas/05-modelo-de-datos.svg](diagramas/05-modelo-de-datos.svg).
 
 ```mermaid
 erDiagram
@@ -10,6 +12,10 @@ erDiagram
   trabajador ||--o{ dia_siga : "tiene"
   trabajador ||--o{ ajuste_dia : "tiene"
   trabajador ||--o{ goce_vacacional : "toma"
+  trabajador ||--o{ papeleta : "recibe"
+  trabajador ||--o{ regularizacion : "decisión mensual"
+  trabajador ||--o{ llamado_atencion : "recibe"
+  trabajador ||--o{ trabajador_sueldo : "cobra"
   importacion ||--o{ marcacion : "origina"
   importacion ||--o{ cambio_importacion : "detecta"
   usuario ||--o{ auditoria : "genera"
@@ -135,6 +141,39 @@ erDiagram
     texto detalle "JSON"
     txt hash_previo "sello del registro anterior"
     txt hash "SHA-256, desde la migración 4"
+  }
+  papeleta {
+    id id PK
+    txt dni FK
+    txt fecha
+    txt tipo "PERMISO, PERMANENCIA o RECUPERACION"
+    txt desde
+    txt hasta
+    txt a_cuenta "CON_GOCE, RECUPERAR o DESCONTAR"
+    txt autoriza "jefe inmediato"
+    txt documento
+    ent anulada "no se borra: se anula con motivo"
+  }
+  regularizacion {
+    txt dni PK
+    txt mes PK
+    txt decision "RECUPERAR o DESCONTAR"
+    texto nota
+  }
+  llamado_atencion {
+    id id PK
+    txt dni FK
+    txt mes
+    txt numero "LLA-AAAA-NNN"
+    ent tardanzas
+    texto detalle "JSON: fechas y minutos"
+    txt estado "GENERADO, ENTREGADO o ANULADO"
+  }
+  trabajador_sueldo {
+    id id PK
+    txt dni FK
+    dec monto "dato personal"
+    txt vigente_desde
   }
   esquema_version {
     ent version PK

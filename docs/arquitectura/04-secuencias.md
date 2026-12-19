@@ -88,8 +88,38 @@ flowchart TD
   F -- sí --> F1["A REVISAR: no se calcula"]
   F -- no --> G["Sumar pares entrada-salida<br/>y restar el refrigerio no marcado"]
   G --> H{"¿Laborable?"}
-  H -- sí --> H1["NORMAL o CON OBSERVACIÓN"]
+  H -- sí --> R["Recortar al horario del grupo<br/>(tolerancia perdonada)"]
+  R --> S["Repartir la deuda: tardanza (se descuenta)<br/>y por regularizar; permanencia > 60 min: aviso"]
+  S --> H1["NORMAL o CON OBSERVACIÓN"]
+  H1 --> P["Papeletas del jefe (si el módulo está activo)"]
+  P --> J["Ajustes de la responsable"]
   H -- no --> H2["DÍA A COMPENSAR o<br/>TRABAJO EN DÍA NO LABORABLE"]
+```
+
+Desde la v0.7.0 (ADR-013), solo cuenta el tiempo dentro del horario: llegar antes o quedarse después no completa la jornada.
+Versión formal para presentar: [diagramas/06-flujo-del-calculo.svg](diagramas/06-flujo-del-calculo.svg).
+
+## Papeletas y saldo del mes (v0.7.0)
+
+```mermaid
+sequenceDiagram
+  actor R as Responsable
+  participant UI as Interfaz
+  participant PAP as papeletas
+  participant ASI as asistencia
+  participant AUD as auditoria
+  R->>UI: Registra la papeleta firmada por el jefe
+  UI->>PAP: POST /api/papeletas
+  PAP->>AUD: PAPELETA_REGISTRADA (misma transacción)
+  R->>UI: Abre la asistencia del mes
+  UI->>ASI: GET /api/asistencia/:dni
+  ASI->>ASI: calcularRango() con el motor
+  ASI->>PAP: papeletas por fecha
+  ASI->>ASI: aplicarPapeletas() y ajustes
+  ASI-->>UI: días + saldo del mes (a descontar, por recuperar, sin decidir)
+  R->>UI: Decide: las horas sin papeleta se recuperan o se descuentan
+  UI->>PAP: PUT /api/regularizacion/:dni/:mes
+  PAP->>AUD: REGULARIZACION
 ```
 
 ## Confirmación de vacaciones
