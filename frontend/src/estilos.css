@@ -161,6 +161,8 @@ main { padding: .5rem 2rem 3rem; }
 .fila-campos { display: flex; gap: 1rem; flex-wrap: wrap; align-items: flex-end; margin-bottom: .75rem; }
 .alinear-abajo { align-self: flex-end; }
 .interruptor { display: inline-flex; gap: .45rem; align-items: center; font-size: .92rem; }
+.interruptor.modulo { display: flex; align-items: flex-start; padding: .7rem 0; border-bottom: 1px solid var(--linea-suave); }
+.interruptor.modulo input { margin-top: .25rem; }
 .dias { border: 0; padding: 0; margin: 0 0 .75rem; display: flex; flex-wrap: wrap; gap: .4rem 1rem; }
 .dias legend { font-size: .88rem; font-weight: 600; color: var(--tinta-suave); margin-bottom: .3rem; padding: 0; }
 .dias label { display: inline-flex; gap: .3rem; align-items: center; }

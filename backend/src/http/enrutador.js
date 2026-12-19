@@ -7,12 +7,12 @@ export class ErrorHttp extends Error { constructor(estado, mensaje) { super(mens
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.json': 'application/json' };
 
-export function crearEnrutador({ publico, sesiones }) {
+export function crearEnrutador({ publico, sesiones, modulos = async () => ({}) }) {
   const rutas = [];
   const agregar = (metodo, patron, manejador, opciones = {}) => {
     const claves = [];
     const re = new RegExp('^' + patron.replace(/:(\w+)/g, (_, k) => { claves.push(k); return '([^/]+)'; }) + '$');
-    rutas.push({ metodo, re, claves, manejador, publica: !!opciones.publica });
+    rutas.push({ metodo, re, claves, manejador, publica: !!opciones.publica, modulo: opciones.modulo || null });
   };
   const api = {
     get: (p, h, o) => agregar('GET', p, h, o), post: (p, h, o) => agregar('POST', p, h, o),
@@ -28,6 +28,8 @@ export function crearEnrutador({ publico, sesiones }) {
             const params = Object.fromEntries(r.claves.map((k, i) => [k, decodeURIComponent(m[i + 1])]));
             const sesion = sesiones.leer(req);
             if (!r.publica && !sesion) throw new ErrorHttp(401, 'Sesión no válida o vencida');
+            // Un módulo desactivado en Reglas y configuración no responde (ADR-012)
+            if (r.modulo && !(await modulos())[r.modulo]) throw new ErrorHttp(403, 'Este módulo está desactivado. Puede activarlo en Reglas y configuración, pestaña Módulos.');
             const cuerpo = ['POST', 'PUT', 'DELETE'].includes(req.method) ? await leerJson(req) : {};
             const ctx = { req, res, params, consulta: Object.fromEntries(url.searchParams), cuerpo, sesion };
             const salida = await r.manejador(ctx);

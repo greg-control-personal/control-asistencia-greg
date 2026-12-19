@@ -33,7 +33,7 @@ export async function crearAplicacion(cfg) {
     calidad: crearServicioCalidad(db, asistencia, reglas),
     reportes: crearServicioReportes(db, asistencia, vacaciones, auditoria),
   };
-  const enrutador = crearEnrutador({ publico: cfg.publico, sesiones: s.sesiones });
+  const enrutador = crearEnrutador({ publico: cfg.publico, sesiones: s.sesiones, modulos: () => reglas.modulos() });
   registrarRutas(enrutador, s, cfg);
   const servidor = http.createServer((req, res) => enrutador.atender(req, res));
   return { servidor, servicios: s };

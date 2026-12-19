@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { api, qs } from '../api.js';
-import { usePeriodo } from '../contexto.jsx';
+import { usePeriodo, useModulos } from '../contexto.jsx';
 import { useDatos, Cargando, ErrorAviso, Campo, useAviso } from '../componentes/base.jsx';
 import { fechaLarga, DIAS_LARGOS, diaSemana } from '../util.js';
 import { ReglasVacaciones } from './Vacaciones.jsx';
 
-const PESTANAS = [['grupos', 'Grupos y horarios'], ['feriados', 'Feriados'], ['motivos', 'Motivos de marcas manuales'], ['vacaciones', 'Vacaciones'], ['parametros', 'Parámetros'], ['clave', 'Mi contraseña']];
+const PESTANAS = [['grupos', 'Grupos y horarios'], ['feriados', 'Feriados'], ['motivos', 'Motivos de marcas manuales'], ['vacaciones', 'Vacaciones'], ['parametros', 'Parámetros'], ['modulos', 'Módulos'], ['clave', 'Mi contraseña']];
 
 export default function Configuracion() {
   const [pest, setPest] = useState('grupos');
@@ -15,7 +15,7 @@ export default function Configuracion() {
       <div className="pestanas" role="tablist">
         {PESTANAS.map(([k, t]) => <button key={k} role="tab" aria-selected={pest === k} className={pest === k ? 'activa' : ''} onClick={() => setPest(k)}>{t}</button>)}
       </div>
-      {pest === 'grupos' && <Grupos />}{pest === 'feriados' && <Feriados />}{pest === 'motivos' && <Motivos />}{pest === 'vacaciones' && <ReglasVacaciones />}{pest === 'parametros' && <Parametros />}{pest === 'clave' && <Clave />}
+      {pest === 'grupos' && <Grupos />}{pest === 'feriados' && <Feriados />}{pest === 'motivos' && <Motivos />}{pest === 'vacaciones' && <ReglasVacaciones />}{pest === 'parametros' && <Parametros />}{pest === 'modulos' && <Modulos />}{pest === 'clave' && <Clave />}
     </div>
   );
 }
@@ -151,6 +151,29 @@ function Parametros() {
       <Campo etiqueta="Máximo de marcas por día" ancho="24rem" ayuda="Más marcas que este número, o un número impar, deja el día por revisar."><input type="number" min="2" step="2" value={p.max_marcas_dia} onChange={(e) => setP({ ...p, max_marcas_dia: Number(e.target.value) })} /></Campo>
       <button className="boton boton-primario">Guardar parámetros</button>
     </form>
+  );
+}
+
+function Modulos() {
+  const avisar = useAviso();
+  const { estado, catalogo, recargar } = useModulos();
+  const [err, setErr] = useState('');
+  const cambiar = async (clave, activo) => {
+    setErr('');
+    try { await api.put('/api/modulos', { [clave]: activo }); avisar(activo ? 'Módulo activado' : 'Módulo ocultado'); recargar(); } catch (x) { setErr(x.message); }
+  };
+  return (
+    <section className="formulario">
+      <p className="intro">Estas herramientas están listas, pero cada una se puede ocultar hasta que la oficina decida usarla (por ejemplo, cuando
+        una resolución lo disponga). Ocultar un módulo no borra sus datos: al activarlo otra vez, todo sigue ahí. Cada cambio queda en el historial.</p>
+      {catalogo.map((m) => (
+        <label key={m.clave} className="interruptor modulo">
+          <input type="checkbox" checked={!!estado[m.clave]} onChange={(e) => cambiar(m.clave, e.target.checked)} />
+          <span><strong>{m.nombre}</strong><br /><span className="nota">{m.detalle}</span></span>
+        </label>
+      ))}
+      <ErrorAviso error={err} />
+    </section>
   );
 }
 

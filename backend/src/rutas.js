@@ -1,5 +1,6 @@
 import { enviarArchivo } from './http/enrutador.js';
 import { SITUACIONES } from './modulos/personal/servicio.js';
+import { MODULOS } from './modulos/reglas/servicio.js';
 import { TIPOS_AJUSTE } from './modulos/asistencia/servicio.js';
 import { ESTADOS } from './modulos/asistencia/motor.js';
 import { libroCalidad } from './modulos/calidad/excel.js';
@@ -41,6 +42,8 @@ export function registrarRutas(r, s, cfg) {
   r.put('/api/reglas/parametros', (ctx) => s.reglas.guardarParametros(ctx.cuerpo, u(ctx)));
   r.get('/api/reglas/motivos', () => s.reglas.reglasMotivo());
   r.post('/api/reglas/motivos', (ctx) => s.reglas.guardarReglaMotivo(ctx.cuerpo, u(ctx)));
+  r.get('/api/modulos', async () => ({ estado: await s.reglas.modulos(), catalogo: MODULOS }));
+  r.put('/api/modulos', (ctx) => s.reglas.guardarModulos(ctx.cuerpo, u(ctx)));
   r.delete('/api/reglas/motivos/:id', (ctx) => s.reglas.quitarReglaMotivo(Number(ctx.params.id), u(ctx)));
 
   // Importación

@@ -3,6 +3,17 @@ import { ErrorHttp } from '../../http/enrutador.js';
 const HORA = /^([01]\d|2[0-3]):[0-5]\d$/;
 const FINES = ['INFORMATIVO', 'COMPENSABLE'];
 
+/**
+ * Módulos que la responsable puede ocultar o activar (ADR-012). Un módulo apagado desaparece del menú y su API no responde,
+ * pero sus datos se conservan. Descuentos viene apagado: solo se activa cuando exista una resolución que lo respalde.
+ */
+export const MODULOS = [
+  { clave: 'papeletas', nombre: 'Papeletas', detalle: 'Permisos de salida, permanencias y recuperaciones autorizadas por el jefe inmediato.', activo: true },
+  { clave: 'llamados', nombre: 'Llamados de atención', detalle: 'Aviso y memorando cuando un trabajador acumula tardanzas en el mes.', activo: true },
+  { clave: 'descuentos', nombre: 'Descuentos', detalle: 'Sueldos y monto referencial a descontar por tardanzas, faltas y horas no regularizadas.', activo: false },
+  { clave: 'panel', nombre: 'Panel de puntualidad', detalle: 'Indicadores diarios, semanales y mensuales, descargables en Excel.', activo: true },
+];
+
 export function crearServicioReglas(db, auditoria) {
   return {
     async grupos() {
@@ -58,6 +69,23 @@ export function crearServicioReglas(db, auditoria) {
         }
         await auditoria.registrar(usuario, 'PARAMETROS', p, t);
       });
+    },
+    /** Estado de cada módulo opcional: { papeletas: true, descuentos: false, … } */
+    async modulos() {
+      const ps = new Map((await db.all("SELECT clave, valor FROM parametro WHERE clave LIKE 'modulo_%'")).map((p) => [p.clave, p.valor]));
+      return Object.fromEntries(MODULOS.map((m) => [m.clave, ps.has(`modulo_${m.clave}`) ? ps.get(`modulo_${m.clave}`) === '1' : m.activo]));
+    },
+    async guardarModulos(cambios, usuario) {
+      const validos = MODULOS.filter((m) => typeof cambios?.[m.clave] === 'boolean');
+      if (!validos.length) throw new ErrorHttp(400, 'Indique qué módulos activar o desactivar');
+      await db.tx(async (t) => {
+        for (const m of validos) {
+          await t.run('DELETE FROM parametro WHERE clave = ?', [`modulo_${m.clave}`]);
+          await t.run('INSERT INTO parametro (clave, valor) VALUES (?, ?)', [`modulo_${m.clave}`, cambios[m.clave] ? '1' : '0']);
+        }
+        await auditoria.registrar(usuario, 'MODULOS', Object.fromEntries(validos.map((m) => [m.clave, cambios[m.clave]])), t);
+      });
+      return this.modulos();
     },
     async reglasMotivo() { return db.all('SELECT id, palabra, categoria, justifica_dia FROM motivo_regla ORDER BY orden, id'); },
     async guardarReglaMotivo(r, usuario) {

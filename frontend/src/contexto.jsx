@@ -23,3 +23,8 @@ export function ProveedorPeriodo({ children }) {
   return <PeriodoCtx.Provider value={{ mes, setMes, ...limitesMes(mes) }}>{children}</PeriodoCtx.Provider>;
 }
 
+
+// ---------- Módulos opcionales activos (ADR-012) ----------
+const ModulosCtx = createContext({ estado: {}, catalogo: [], recargar: () => {} });
+export const useModulos = () => useContext(ModulosCtx);
+export function ProveedorModulos({ valor, children }) { return <ModulosCtx.Provider value={valor}>{children}</ModulosCtx.Provider>; }

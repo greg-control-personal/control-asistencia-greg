@@ -1,6 +1,6 @@
 import { createRoot } from 'react-dom/client';
 import { useEffect, useState } from 'react';
-import { useRuta, usePeriodo, ProveedorPeriodo } from './contexto.jsx';
+import { useRuta, usePeriodo, ProveedorPeriodo, ProveedorModulos } from './contexto.jsx';
 import { api, alExpirarSesion } from './api.js';
 import { ProveedorAvisos, Cargando } from './componentes/base.jsx';
 import { moverMes, nombreMes } from './util.js';
@@ -17,6 +17,7 @@ import Vacaciones from './paginas/Vacaciones.jsx';
 import Calidad from './paginas/Calidad.jsx';
 import './estilos.css';
 
+// El tercer elemento, si existe, es el módulo opcional del que depende la sección: si está apagado, no se muestra.
 const MENU = [
   ['inicio', 'Inicio'], ['revisar', 'Días por revisar'], ['asistencia', 'Asistencia por trabajador'], ['vacaciones', 'Vacaciones'], ['importar', 'Importar del SIGA'],
   ['personal', 'Personal'], ['comparacion', 'Comparación con el SIGA'], ['calidad', 'Calidad de datos'], ['historial', 'Historial y cambios'], ['configuracion', 'Reglas y configuración'],
@@ -36,7 +37,7 @@ function SelectorMes() {
   );
 }
 
-function Marco({ usuario, modo, version, salir, children, actual }) {
+function Marco({ usuario, modo, version, salir, children, actual, modulos }) {
   return (
     <div className="marco">
       <nav className="lateral" aria-label="Secciones">
@@ -45,7 +46,7 @@ function Marco({ usuario, modo, version, salir, children, actual }) {
           <div><strong>Control de asistencia</strong><span>Oficina de Control de Personal<br />GRED Lambayeque</span></div>
         </div>
         <ul>
-          {MENU.map(([k, t]) => <li key={k}><a href={`#/${k}`} aria-current={actual === k ? 'page' : undefined}>{t}</a></li>)}
+          {MENU.filter(([, , m]) => !m || modulos[m]).map(([k, t]) => <li key={k}><a href={`#/${k}`} aria-current={actual === k ? 'page' : undefined}>{t}</a></li>)}
         </ul>
         <div className="lateral-pie">
           <span>{usuario.nombre}</span>
@@ -66,6 +67,8 @@ function Marco({ usuario, modo, version, salir, children, actual }) {
 function App() {
   const [sesion, setSesion] = useState(undefined);
   const [info, setInfo] = useState({});
+  const [modulos, setModulos] = useState({ estado: {}, catalogo: [] });
+  const cargarModulos = () => api.get('/api/modulos').then(setModulos).catch(() => {});
   const modo = info.modo || '';
   const { partes, consulta } = useRuta();
   useEffect(() => {
@@ -73,19 +76,23 @@ function App() {
     api.get('/api/info').then(setInfo).catch(() => {});
     api.get('/api/sesion').then((s) => setSesion(s.usuario)).catch(() => setSesion(null));
   }, []);
+  useEffect(() => { if (sesion) cargarModulos(); }, [sesion]);
   if (sesion === undefined) return <Cargando />;
   if (!sesion) return <Ingreso modo={modo} alIngresar={setSesion} />;
   const salir = async () => { await api.del('/api/sesion').catch(() => {}); setSesion(null); };
   const [pag, param] = partes;
   const PAGINAS = { inicio: Inicio, revisar: PorRevisar, asistencia: Asistencia, vacaciones: Vacaciones, importar: Importar, personal: Personal,
     comparacion: Comparacion, calidad: Calidad, historial: Historial, configuracion: Configuracion };
-  const Pagina = PAGINAS[pag] || Inicio;
+  const opcional = MENU.find(([k]) => k === pag)?.[2];
+  const Pagina = (opcional && !modulos.estado[opcional]) ? Inicio : (PAGINAS[pag] || Inicio);
   return (
-    <ProveedorPeriodo>
-      <Marco usuario={sesion} modo={modo} version={info.version} salir={salir} actual={pag || 'inicio'}>
-        <Pagina param={param} consulta={consulta} />
-      </Marco>
-    </ProveedorPeriodo>
+    <ProveedorModulos valor={{ ...modulos, recargar: cargarModulos }}>
+      <ProveedorPeriodo>
+        <Marco usuario={sesion} modo={modo} version={info.version} salir={salir} actual={pag || 'inicio'} modulos={modulos.estado}>
+          <Pagina param={param} consulta={consulta} />
+        </Marco>
+      </ProveedorPeriodo>
+    </ProveedorModulos>
   );
 }
 
