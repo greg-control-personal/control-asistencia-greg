@@ -32,6 +32,11 @@ export const MIGRACIONES = [
       umbral: 'ent NOT NULL', detalle: 'texto', estado: 'txt(12) NOT NULL', entregado_en: 'ts', nota: 'texto', creado_por: 'txt(50)', creado_en: 'ts' }));
     await db.run('CREATE INDEX ix_llamado_mes ON llamado_atencion (mes, dni)');
   } },
+  { version: 7, descripcion: 'Sueldos para el descuento referencial', aplicar: async (db) => {
+    await db.run(sentenciaTabla(db.dialecto, 'trabajador_sueldo', { id: 'id', dni: 'txt(8) NOT NULL', monto: 'dec NOT NULL', vigente_desde: 'txt(10) NOT NULL', nota: 'texto',
+      creado_por: 'txt(50)', creado_en: 'ts' }));
+    await db.run('CREATE INDEX ix_sueldo_dni ON trabajador_sueldo (dni, vigente_desde)');
+  } },
 ];
 export const VERSION_ESQUEMA = MIGRACIONES.at(-1).version;
 

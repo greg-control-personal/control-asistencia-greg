@@ -173,6 +173,7 @@ function DetalleDia({ dia, dni, grupo, recargar }) {
 /** Saldo de horas del mes (corte mensual): qué se descuenta, qué falta recuperar y qué falta decidir (ADR-013). */
 function SaldoMes({ saldo: s, dni, recargar }) {
   const avisar = useAviso();
+  const { estado: modulos } = useModulos();
   const decidir = async (decision) => {
     try { await api.put(`/api/regularizacion/${dni}/${s.mes}`, { decision }); avisar(decision ? 'Decisión guardada' : 'Decisión quitada'); recargar(); }
     catch (x) { avisar(x.message, 'error'); }
@@ -188,7 +189,7 @@ function SaldoMes({ saldo: s, dni, recargar }) {
         {s.faltas > 0 && <div><dt>Faltas confirmadas</dt><dd>{s.faltas}</dd><span>se descuentan por día</span></div>}
         {s.goce_min > 0 && <div><dt>Permisos con goce</dt><dd>{hm(s.goce_min)}</dd><span>no se descuentan</span></div>}
       </dl>
-      {hayRegularizar && !s.cerrado && (
+      {hayRegularizar && !s.cerrado && modulos.papeletas && (
         <div className="botones">
           <span className="tenue">Las {hm(s.sin_papeleta_min)} sin papeleta:</span>
           <button className={`boton${s.decision === 'RECUPERAR' ? ' boton-primario' : ''}`} onClick={() => decidir('RECUPERAR')}>Se recuperan</button>

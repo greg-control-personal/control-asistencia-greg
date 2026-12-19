@@ -102,7 +102,8 @@ test('el servicio registra, anula y decide, y la asistencia del mes trae el sald
 
   await reglas.guardarModulos({ papeletas: false }, 'demo');
   r = await asistencia.deTrabajador('70000101', '2026-10-01', '2026-10-31');
-  assert.equal(r.saldo, undefined, 'con el módulo apagado no se aplica');
+  assert.equal(r.saldo.decision, null, 'con el módulo apagado no se aplican papeletas ni decisiones');
+  assert.equal(r.saldo.sin_papeleta_min, 60);
   const acciones = (await auditoria.listar()).map((a) => a.accion);
   for (const a of ['PAPELETA_REGISTRADA', 'PAPELETA_ANULADA', 'REGULARIZACION']) assert.ok(acciones.includes(a), a);
   assert.equal((await auditoria.verificar()).integro, true);

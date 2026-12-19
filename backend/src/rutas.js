@@ -7,10 +7,12 @@ import { TIPOS_AJUSTE } from './modulos/asistencia/servicio.js';
 import { ESTADOS } from './modulos/asistencia/motor.js';
 import { libroCalidad } from './modulos/calidad/excel.js';
 import { libroConsolidado, libroCierre } from './modulos/vacaciones/excel.js';
+import { libroDescuentos } from './modulos/descuentos/excel.js';
 
 export function registrarRutas(r, s, cfg) {
   const u = (ctx) => ctx.sesion.usuario;
   const rango = (ctx) => [ctx.consulta.desde, ctx.consulta.hasta];
+  const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
   // Seguridad
   r.get('/api/info', () => ({ modo: cfg.modo, version: cfg.version, motor: cfg.motor }), { publica: true });
@@ -78,8 +80,20 @@ export function registrarRutas(r, s, cfg) {
   r.post('/api/llamados/:id/entregar', (ctx) => s.llamados.entregar(Number(ctx.params.id), ctx.cuerpo.nota, u(ctx)), lla);
   r.post('/api/llamados/:id/anular', (ctx) => s.llamados.anular(Number(ctx.params.id), ctx.cuerpo.motivo, u(ctx)), lla);
 
+  // Sueldos y descuento referencial (módulo opcional, apagado de fábrica)
+  const des = { modulo: 'descuentos' };
+  r.get('/api/descuentos', (ctx) => s.descuentos.delMes(ctx.consulta.mes), des);
+  r.get('/api/descuentos/parametros', () => s.descuentos.parametros(), des);
+  r.put('/api/descuentos/parametros', (ctx) => s.descuentos.guardarBase(ctx.cuerpo.base, u(ctx)), des);
+  r.get('/api/sueldos', () => s.descuentos.sueldos(), des);
+  r.post('/api/sueldos', (ctx) => s.descuentos.registrarSueldo(ctx.cuerpo, u(ctx)), des);
+  r.delete('/api/sueldos/:id', (ctx) => s.descuentos.quitarSueldo(Number(ctx.params.id), u(ctx)), des);
+  r.get('/api/exportar/descuentos.xlsx', async (ctx) => {
+    const d = await s.descuentos.delMes(ctx.consulta.mes);
+    enviarArchivo(ctx.res, `descuentos_referenciales_${d.mes}.xlsx`, XLSX, libroDescuentos(d));
+  }, des);
+
   // Vacaciones (las rutas fijas van antes que las que llevan :dni)
-  const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
   r.get('/api/vacaciones', (ctx) => s.vacaciones.resumen(ctx.consulta.corte));
   r.get('/api/vacaciones/parametros', () => s.vacaciones.parametros());
   r.put('/api/vacaciones/parametros', (ctx) => s.vacaciones.guardarParametros(ctx.cuerpo, u(ctx)));

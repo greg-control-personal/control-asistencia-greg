@@ -78,10 +78,11 @@ export function crearServicioAsistencia(db, reglas, auditoria, vacaciones = null
       else if (a.tipo === 'COMPENSACIÓN CONFIRMADA') { d.estado = 'COMPENSADO'; d.deuda_min = 0; }
     }
     const resultado = { trabajador: trab, grupo, dias, totales: totalizar(dias), cobertura };
-    // Saldo de horas cuando se consulta un mes (corte mensual)
-    if (conPapeletas && desdePedido.slice(0, 7) === hastaPedido.slice(0, 7)) {
+    // Saldo de horas cuando se consulta un mes (corte mensual). Sin el módulo de papeletas no hay papeletas ni decisión:
+    // la tardanza y las faltas se cuentan igual, y lo que queda por regularizar se descuenta al cierre.
+    if (papeletas && grupo?.calcula && desdePedido.slice(0, 7) === hastaPedido.slice(0, 7)) {
       const mes = desdePedido.slice(0, 7);
-      const decision = await papeletas.decision(trab.dni, mes);
+      const decision = conPapeletas ? await papeletas.decision(trab.dni, mes) : null;
       resultado.saldo = { mes, ...saldoDelMes(dias, decision?.decision || null, papeletas.mesCerrado(mes)), decision_detalle: decision };
     }
     return resultado;
