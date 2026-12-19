@@ -10,7 +10,7 @@ export const CAUSAS = [
   { clave: 'feriados', nombre: 'Feriados', detalle: 'El SIGA cuenta el feriado como día no trabajado.' },
   { clave: 'vacaciones', nombre: 'Vacaciones', detalle: 'Están registradas, pero el SIGA igual cobra la jornada.' },
   { clave: 'descanso_medico', nombre: 'Descansos médicos', detalle: 'Están registrados como marca manual y el SIGA cobra la jornada.' },
-  { clave: 'permisos', nombre: 'Permisos y licencias', detalle: 'Tienen un motivo que justifica el día completo.' },
+  { clave: 'permisos', nombre: 'Permisos y licencias', detalle: 'Tienen un motivo que justifica el día completo, o una papeleta con goce del jefe inmediato.' },
   { clave: 'compensacion', nombre: 'Fines de semana compensados', detalle: 'Se usa un día libre ganado por trabajar en fin de semana.' },
   { clave: 'ajustes', nombre: 'Ajustes de la responsable', detalle: 'Días que la responsable justificó o confirmó como falta.' },
   { clave: 'refrigerio', nombre: 'Refrigerio', detalle: 'El SIGA lo cuenta como tiempo trabajado; el sistema lo descuenta.' },
@@ -43,6 +43,9 @@ export function causasDelDia(d, grupo) {
   if (!d.siga) { anotar('sin_siga', -propia); return causas; }
   const siga = cent(d.siga.deuda_min);
   const ajustado = d.ajuste && !d.ajuste.desactualizado && (d.ajuste.tipo === 'JUSTIFICADO' || d.ajuste.tipo === 'FALTA CONFIRMADA');
+  // Lo que cubre una papeleta con goce es un permiso; el resto del día se reparte como siempre
+  const goce = ajustado ? 0 : cent(d.goce_min);
+  anotar('permisos', goce);
   if (ajustado) anotar('ajustes', siga - propia);
   else if (CALCULADOS.has(d.estado)) {
     const s = d.marcas.map((m) => seg(m.hora)); const jornada = grupo.jornada_min;
@@ -51,11 +54,11 @@ export function causasDelDia(d, grupo) {
     const conBruto = cent(Math.max(0, jornada - bruto)); const conPares = cent(Math.max(0, jornada - enPares));
     // El refrigerio se aplica antes que el recorte al horario: así el tiempo fuera del horario aparece aunque la persona pase la jornada
     const conRefrigerio = cent(Math.max(0, jornada - (enPares - (d.refrigerio_desc_min || 0))));
-    const pasos = [['jornada', siga - conBruto], ['salidas', conBruto - conPares], ['refrigerio', conPares - conRefrigerio], ['fuera_horario', conRefrigerio - propia]];
+    const pasos = [['jornada', siga - conBruto], ['salidas', conBruto - conPares], ['refrigerio', conPares - conRefrigerio], ['fuera_horario', conRefrigerio - propia - goce]];
     // Una centésima suelta es redondeo: se suma al paso siguiente en vez de aparecer como una causa propia
     if (Math.abs(pasos[0][1]) === 1) { const sig = pasos.slice(1).find(([, v]) => v); if (sig) { sig[1] += pasos[0][1]; pasos[0][1] = 0; } }
     for (const [k, v] of pasos) anotar(k, v);
-  } else anotar(CAUSA_DE_ESTADO[d.estado] || 'permisos', siga - propia);
+  } else anotar(CAUSA_DE_ESTADO[d.estado] || 'permisos', siga - propia - goce);
   return causas;
 }
 

@@ -1,6 +1,8 @@
 import { enviarArchivo } from './http/enrutador.js';
 import { SITUACIONES } from './modulos/personal/servicio.js';
 import { MODULOS } from './modulos/reglas/servicio.js';
+import { TIPOS as TIPOS_PAPELETA, A_CUENTA } from './modulos/papeletas/motor.js';
+import { DECISIONES } from './modulos/papeletas/servicio.js';
 import { TIPOS_AJUSTE } from './modulos/asistencia/servicio.js';
 import { ESTADOS } from './modulos/asistencia/motor.js';
 import { libroCalidad } from './modulos/calidad/excel.js';
@@ -59,6 +61,14 @@ export function registrarRutas(r, s, cfg) {
   r.delete('/api/asistencia/:dni/:fecha/ajuste', (ctx) => s.asistencia.quitarAjuste(ctx.params.dni, ctx.params.fecha, u(ctx)));
   r.get('/api/revisar', (ctx) => s.asistencia.porRevisar(...rango(ctx)));
   r.get('/api/comparacion', (ctx) => s.asistencia.comparacion(...rango(ctx)));
+
+  // Papeletas y regularización de horas (módulo opcional)
+  const pap = { modulo: 'papeletas' };
+  r.get('/api/papeletas/catalogos', () => ({ tipos: TIPOS_PAPELETA, aCuenta: A_CUENTA, decisiones: DECISIONES }), pap);
+  r.get('/api/papeletas', (ctx) => s.papeletas.listar(ctx.consulta), pap);
+  r.post('/api/papeletas', (ctx) => s.papeletas.registrar(ctx.cuerpo, u(ctx)), pap);
+  r.post('/api/papeletas/:id/anular', (ctx) => s.papeletas.anular(Number(ctx.params.id), ctx.cuerpo.motivo, u(ctx)), pap);
+  r.put('/api/regularizacion/:dni/:mes', (ctx) => s.papeletas.decidir(ctx.params.dni, ctx.params.mes, { decision: ctx.cuerpo.decision ?? null, nota: ctx.cuerpo.nota }, u(ctx)), pap);
 
   // Vacaciones (las rutas fijas van antes que las que llevan :dni)
   const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';

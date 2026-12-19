@@ -19,6 +19,14 @@ export const MIGRACIONES = [
     await db.run('CREATE INDEX ix_goce_dni ON goce_vacacional (dni, desde)');
   } },
   { version: 4, descripcion: 'Historial de acciones encadenado', aplicar: sellarHistorial },
+  { version: 5, descripcion: 'Papeletas y regularización de horas', aplicar: async (db) => {
+    await db.run(sentenciaTabla(db.dialecto, 'papeleta', { id: 'id', dni: 'txt(8) NOT NULL', fecha: 'txt(10) NOT NULL', tipo: 'txt(20) NOT NULL', desde: 'txt(5) NOT NULL',
+      hasta: 'txt(5) NOT NULL', a_cuenta: 'txt(20)', autoriza: 'txt(120) NOT NULL', documento: 'txt(40)', nota: 'texto', anulada: 'ent NOT NULL DEFAULT 0',
+      motivo_anulacion: 'texto', creado_por: 'txt(50)', creado_en: 'ts' }));
+    await db.run('CREATE INDEX ix_papeleta_dni ON papeleta (dni, fecha)');
+    await db.run(sentenciaTabla(db.dialecto, 'regularizacion', { dni: 'txt(8) NOT NULL', mes: 'txt(7) NOT NULL', decision: 'txt(20) NOT NULL', nota: 'texto',
+      usuario: 'txt(50)', creado_en: 'ts', '': 'PRIMARY KEY (dni, mes)' }));
+  } },
 ];
 export const VERSION_ESQUEMA = MIGRACIONES.at(-1).version;
 

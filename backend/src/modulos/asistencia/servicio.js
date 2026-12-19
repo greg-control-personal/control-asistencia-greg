@@ -3,6 +3,7 @@ import crypto from 'node:crypto';
 import { ErrorHttp } from '../../http/enrutador.js';
 import { unirTramos, huecosEntre, estaCubierto } from './cobertura.js';
 import { calcularRango, rangoFechas, depurar, DIAS } from './motor.js';
+import { aplicarPapeletas, saldoDelMes } from '../papeletas/motor.js';
 
 export const TIPOS_AJUSTE = ['JUSTIFICADO', 'FALTA CONFIRMADA', 'COMPENSACIÓN CONFIRMADA', 'NOTA'];
 const FECHA = /^\d{4}-\d{2}-\d{2}$/;
@@ -14,9 +15,9 @@ function validarRango(desde, hasta) {
   if (!FECHA.test(desde || '') || !FECHA.test(hasta || '') || desde > hasta) throw new ErrorHttp(400, 'Rango de fechas inválido');
 }
 
-export function crearServicioAsistencia(db, reglas, auditoria, vacaciones = null) {
+export function crearServicioAsistencia(db, reglas, auditoria, vacaciones = null, papeletas = null) {
   async function calcular(trab, desdePedido, hastaPedido, ctxReglas) {
-    const { grupos, ctx } = ctxReglas || await reglas.contexto();
+    const { grupos, ctx, modulos = {} } = ctxReglas || await reglas.contexto();
     // Solo se calculan los días cubiertos por alguna importación: sin datos del SIGA no se puede decir que faltó.
     // Tampoco los huecos entre dos importaciones (p. ej. enero y marzo sin febrero).
     const tramos = unirTramos(await db.all('SELECT desde, hasta, realizada_en FROM importacion WHERE dni = ?', [trab.dni]));
@@ -48,6 +49,12 @@ export function crearServicioAsistencia(db, reglas, auditoria, vacaciones = null
       const ctxTrab = vacaciones ? { ...ctx, vacaciones: await vacaciones.diasConSustento(trab.dni) } : ctx;
       dias = calcularRango(porFecha, grupo, ctxTrab, inicioLibro < desde ? inicioLibro : desde, hasta, cubierto).filter((d) => d.fecha >= desde);
     }
+    // Papeletas del jefe inmediato (si el módulo está activo): van antes que los ajustes, que deciden el día completo
+    const conPapeletas = papeletas && modulos.papeletas && grupo?.calcula;
+    if (conPapeletas) {
+      const pap = await papeletas.porFecha(trab.dni, desde, hasta);
+      dias = dias.map((d) => aplicarPapeletas(d, pap.get(d.fecha) || [], grupo, ctx.margenPermanencia));
+    }
     for (const d of dias) {
       const s = siga.get(d.fecha);
       const pr = s ? Number(s.por_recuperar_min) : null;
@@ -65,11 +72,19 @@ export function crearServicioAsistencia(db, reglas, auditoria, vacaciones = null
       if (a.tipo === 'NOTA') continue;
       // Un ajuste decide el día completo: la falta se descuenta como día, no como tardanza ni como horas por regularizar
       d.deuda_tardanza_min = 0; d.por_regularizar_min = 0; d.revisar = false;
+      d.goce_min = 0; d.a_recuperar_min = 0; d.a_descontar_min = 0;
       if (a.tipo === 'JUSTIFICADO') { d.estado = 'JUSTIFICADO'; d.deuda_min = 0; }
       else if (a.tipo === 'FALTA CONFIRMADA') { d.estado = 'FALTA'; d.deuda_min = grupo?.jornada_min ?? null; }
       else if (a.tipo === 'COMPENSACIÓN CONFIRMADA') { d.estado = 'COMPENSADO'; d.deuda_min = 0; }
     }
-    return { trabajador: trab, grupo, dias, totales: totalizar(dias), cobertura };
+    const resultado = { trabajador: trab, grupo, dias, totales: totalizar(dias), cobertura };
+    // Saldo de horas cuando se consulta un mes (corte mensual)
+    if (conPapeletas && desdePedido.slice(0, 7) === hastaPedido.slice(0, 7)) {
+      const mes = desdePedido.slice(0, 7);
+      const decision = await papeletas.decision(trab.dni, mes);
+      resultado.saldo = { mes, ...saldoDelMes(dias, decision?.decision || null, papeletas.mesCerrado(mes)), decision_detalle: decision };
+    }
+    return resultado;
   }
 
   function totalizar(dias) {
@@ -79,7 +94,8 @@ export function crearServicioAsistencia(db, reglas, auditoria, vacaciones = null
     for (const d of dias) {
       t.por_estado[d.estado] = (t.por_estado[d.estado] || 0) + 1;
       t.deuda_min += d.deuda_min || 0; t.exceso_min += d.exceso_min || 0; t.manuales += d.manuales; t.compensable_min += d.compensable_min || 0;
-      if (d.tardanza_min > 0) { t.tardanzas++; t.tardanza_min += d.tardanza_min; }
+      // Una tardanza cubierta por un permiso del jefe ya no cuenta como tardanza (ni para el llamado de atención)
+      if (d.deuda_tardanza_min > 0) { t.tardanzas++; t.tardanza_min += d.tardanza_min; }
       t.deuda_tardanza_min += d.deuda_tardanza_min || 0; t.por_regularizar_min += d.por_regularizar_min || 0;
       if (d.permanencia_min > 0) { t.permanencias++; t.permanencia_min += d.permanencia_min; }
       if (d.estado === 'FALTA') t.faltas++;

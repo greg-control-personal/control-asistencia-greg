@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api, qs } from '../api.js';
-import { usePeriodo, ir } from '../contexto.jsx';
+import { usePeriodo, ir, useModulos } from '../contexto.jsx';
 import { useDatos, Cargando, ErrorAviso, Estado, Vacio, PanelLateral, Campo, useAviso } from '../componentes/base.jsx';
 import { LineaTiempo, EscalaHoras } from '../componentes/LineaTiempo.jsx';
 import { hm, horas, fechaLarga, DIAS_LARGOS, diaSemana, nombreMes } from '../util.js';
@@ -57,12 +57,13 @@ function Mes({ datos, mes, desde, hasta, diaAbierto, abrir, cerrar, recargar }) 
           <dl className="totales">
             <div><dt>Por recuperar</dt><dd>{horas(tot.deuda_min)}</dd><span>SIGA: {horas(tot.deuda_siga_min)}</span></div>
             <div><dt>Días con tardanza</dt><dd>{tot.tardanzas}</dd><span>{hm(tot.deuda_tardanza_min)} a descontar (no se compensan)</span></div>
-            <div><dt>Por regularizar</dt><dd className={tot.por_regularizar_min ? 'alerta' : ''}>{horas(tot.por_regularizar_min)}</dd><span>salidas antes de hora o en la jornada</span></div>
+            <div><dt>Por regularizar</dt><dd className={tot.por_regularizar_min ? 'alerta' : ''}>{hm(tot.por_regularizar_min)}</dd><span>salidas antes de hora o en la jornada</span></div>
             {tot.permanencias > 0 && <div><dt>Permanencias sin papeleta</dt><dd>{tot.permanencias}</dd><span>{hm(tot.permanencia_min)} no se pagan ni compensan</span></div>}
             <div><dt>Por revisar</dt><dd className={tot.revisar ? 'alerta' : ''}>{tot.revisar}</dd><span>días</span></div>
             <div><dt>Marcas manuales</dt><dd>{tot.manuales}</dd><span>registradas en el SIGA</span></div>
             {tot.compensable_min > 0 && <div><dt>Fines de semana trabajados</dt><dd>{tot.por_estado['DÍA A COMPENSAR'] || 0}</dd><span>{tot.por_estado['COMPENSADO (SUGERIDO)'] || 0} días libres sugeridos (cuenta desde enero)</span></div>}
           </dl>
+          {datos.saldo && <SaldoMes saldo={datos.saldo} dni={t.dni} recargar={recargar} />}
           {cobertura && cobertura.hasta < hasta && <p className="nota">Datos importados hasta el {fechaLarga(cobertura.hasta)}. Los días siguientes aparecerán al importar un reporte más reciente.</p>}
           {huecos.map((h) => <p className="nota" key={h.desde}>Del {fechaLarga(h.desde)} al {fechaLarga(h.hasta)} no hay reportes importados. Esos días no se muestran ni generan horas por recuperar. <a href="#/importar">Importar</a></p>)}
           <div className="tabla-mes" role="table" aria-label={`Días de ${nombreMes(mes)}`}>
@@ -143,6 +144,7 @@ function DetalleDia({ dia, dni, grupo, recargar }) {
           </dl>
         </>
       )}
+      <Papeletas dia={dia} dni={dni} />
       <h3>Ajuste de la responsable</h3>
       {dia.ajuste?.desactualizado && <p className="error">Las marcas de este día cambiaron después del ajuste. Revíselo y vuelva a guardarlo.</p>}
       {dia.ajuste && !dia.ajuste.desactualizado && <p className="tenue">Guardado por {dia.ajuste.usuario} el {fechaLarga(dia.ajuste.creado_en)}.</p>}
@@ -165,5 +167,51 @@ function DetalleDia({ dia, dni, grupo, recargar }) {
         </div>
       </form>
     </div>
+  );
+}
+
+/** Saldo de horas del mes (corte mensual): qué se descuenta, qué falta recuperar y qué falta decidir (ADR-013). */
+function SaldoMes({ saldo: s, dni, recargar }) {
+  const avisar = useAviso();
+  const decidir = async (decision) => {
+    try { await api.put(`/api/regularizacion/${dni}/${s.mes}`, { decision }); avisar(decision ? 'Decisión guardada' : 'Decisión quitada'); recargar(); }
+    catch (x) { avisar(x.message, 'error'); }
+  };
+  const hayRegularizar = s.sin_papeleta_min > 0;
+  return (
+    <section className="seccion saldo-mes">
+      <h2>Saldo de horas del mes {s.cerrado ? '(mes cerrado)' : ''}</h2>
+      <dl className="totales">
+        <div><dt>A descontar</dt><dd className={s.descontar_min ? 'alerta' : ''}>{hm(s.descontar_min)}</dd><span>tardanzas {hm(s.tardanza_min)}{s.permisos_descontar_min ? `, permisos ${hm(s.permisos_descontar_min)}` : ''}{s.no_recuperado_min ? `, no recuperado ${hm(s.no_recuperado_min)}` : ''}</span></div>
+        <div><dt>Por regularizar sin papeleta</dt><dd>{hm(s.sin_papeleta_min)}</dd><span>{s.decision ? (s.decision === 'RECUPERAR' ? 'se recuperan' : 'se descuentan') : s.cerrado ? 'sin decisión: se descontó al cierre' : 'falta decidir'}</span></div>
+        <div><dt>Por recuperar</dt><dd>{hm(s.pendiente_recuperar_min)}</dd><span>de {hm(s.a_recuperar_min)}; recuperado {hm(s.recuperado_min)}</span></div>
+        {s.faltas > 0 && <div><dt>Faltas confirmadas</dt><dd>{s.faltas}</dd><span>se descuentan por día</span></div>}
+        {s.goce_min > 0 && <div><dt>Permisos con goce</dt><dd>{hm(s.goce_min)}</dd><span>no se descuentan</span></div>}
+      </dl>
+      {hayRegularizar && !s.cerrado && (
+        <div className="botones">
+          <span className="tenue">Las {hm(s.sin_papeleta_min)} sin papeleta:</span>
+          <button className={`boton${s.decision === 'RECUPERAR' ? ' boton-primario' : ''}`} onClick={() => decidir('RECUPERAR')}>Se recuperan</button>
+          <button className={`boton${s.decision === 'DESCONTAR' ? ' boton-primario' : ''}`} onClick={() => decidir('DESCONTAR')}>Se descuentan</button>
+          {s.decision && <button className="boton boton-texto" onClick={() => decidir(null)}>Quitar decisión</button>}
+        </div>
+      )}
+      <p className="nota">La tardanza se descuenta siempre y no se compensa quedándose después. Lo que no se decida ni se recupere dentro del mes se descuenta al cierre.</p>
+    </section>
+  );
+}
+
+function Papeletas({ dia, dni }) {
+  const { estado } = useModulos();
+  if (!estado.papeletas) return null;
+  const primera = dia.marcas[0]?.hora?.slice(0, 5); const ultima = dia.marcas.at(-1)?.hora?.slice(0, 5);
+  const nueva = qs({ nueva: 1, dni, fecha: dia.fecha, desde: dia.salida_ant_min ? ultima : undefined, hasta: undefined });
+  return (
+    <>
+      <h3>Papeletas</h3>
+      {dia.papeletas?.length ? <ul className="lista-simple">{dia.papeletas.map((p) => <li key={p.id}>{p.tipo.toLowerCase()} de {p.desde} a {p.hasta}{p.a_cuenta ? `, ${p.a_cuenta.replace('_', ' ').toLowerCase()}` : ''}. Autoriza {p.autoriza}{p.documento ? ` (${p.documento})` : ''}</li>)}</ul>
+        : <p className="tenue">Ninguna{(dia.por_regularizar_min > 0 || dia.permanencia_min > 0 || dia.deuda_tardanza_min > 0) ? '. Si el jefe inmediato firmó una, regístrela.' : '.'}</p>}
+      <a className="boton" href={`#/papeletas${nueva}`}>Registrar papeleta de este día</a>
+    </>
   );
 }

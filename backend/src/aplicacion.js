@@ -10,6 +10,7 @@ import { crearServicioPersonal } from './modulos/personal/servicio.js';
 import { crearServicioImportacion } from './modulos/importacion/servicio.js';
 import { crearServicioVacaciones } from './modulos/vacaciones/servicio.js';
 import { crearServicioAsistencia } from './modulos/asistencia/servicio.js';
+import { crearServicioPapeletas } from './modulos/papeletas/servicio.js';
 import { crearServicioIncidencias } from './modulos/incidencias/servicio.js';
 import { crearServicioCalidad } from './modulos/calidad/servicio.js';
 import { crearServicioReportes } from './modulos/reportes/servicio.js';
@@ -23,9 +24,10 @@ export async function crearAplicacion(cfg) {
   const reglas = crearServicioReglas(db, auditoria);
   const personal = crearServicioPersonal(db, auditoria);
   const vacaciones = crearServicioVacaciones(db, reglas, auditoria);
-  const asistencia = crearServicioAsistencia(db, reglas, auditoria, vacaciones);
+  const papeletas = crearServicioPapeletas(db, auditoria);
+  const asistencia = crearServicioAsistencia(db, reglas, auditoria, vacaciones, papeletas);
   const s = {
-    db, auditoria, reglas, personal, vacaciones, asistencia,
+    db, auditoria, reglas, personal, vacaciones, asistencia, papeletas,
     sesiones: crearSesiones(cfg.sesionHoras),
     seguridad: crearServicioSeguridad(db),
     importacion: crearServicioImportacion(db, personal, auditoria),

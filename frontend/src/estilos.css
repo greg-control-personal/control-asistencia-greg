@@ -252,3 +252,6 @@ main { padding: .5rem 2rem 3rem; }
   .tabla { display: block; overflow-x: auto; }
   .ficha-horario { text-align: left; } .avisos-lista li { flex-direction: column; gap: .25rem; }
 }
+.tabla tr.anulada td { color: var(--tenue); text-decoration: line-through; } .tabla tr.anulada td:last-child { text-decoration: none; }
+.saldo-mes h2 { margin-top: 0; } .saldo-mes .botones { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
+.aviso-error { background: var(--rev-t); }

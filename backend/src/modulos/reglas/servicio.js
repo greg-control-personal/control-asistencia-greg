@@ -109,8 +109,9 @@ export function crearServicioReglas(db, auditoria) {
     },
     /** Contexto completo para el motor de cálculo */
     async contexto() {
-      const [grupos, feriados, reglasMotivo, p] = await Promise.all([this.grupos(), this.feriados(), this.reglasMotivo(), this.parametros()]);
+      const [grupos, feriados, reglasMotivo, p, modulos] = await Promise.all([this.grupos(), this.feriados(), this.reglasMotivo(), this.parametros(), this.modulos()]);
       return {
+        modulos,
         grupos: new Map(grupos.map((g) => [g.codigo, g])),
         ctx: { reboteSeg: p.rebote_segundos, maxMarcas: p.max_marcas_dia, margenPermanencia: p.margen_permanencia_min, feriados: new Map(feriados.map((f) => [f.fecha, f.descripcion])),
           reglasMotivo, justifican: new Set(reglasMotivo.filter((r) => Number(r.justifica_dia) === 1).map((r) => r.categoria)) },
