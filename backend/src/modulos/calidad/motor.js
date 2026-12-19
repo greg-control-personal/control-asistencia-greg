@@ -14,6 +14,7 @@ export const CAUSAS = [
   { clave: 'compensacion', nombre: 'Fines de semana compensados', detalle: 'Se usa un día libre ganado por trabajar en fin de semana.' },
   { clave: 'ajustes', nombre: 'Ajustes de la responsable', detalle: 'Días que la responsable justificó o confirmó como falta.' },
   { clave: 'refrigerio', nombre: 'Refrigerio', detalle: 'El SIGA lo cuenta como tiempo trabajado; el sistema lo descuenta.' },
+  { clave: 'fuera_horario', nombre: 'Tiempo fuera del horario', detalle: 'El SIGA cuenta lo trabajado antes de la entrada o después de la salida; el sistema solo cuenta la jornada dentro del horario y perdona la tolerancia.' },
   { clave: 'salidas', nombre: 'Salidas intermedias', detalle: 'El SIGA solo mira la primera y la última marca; el sistema descuenta las salidas.' },
   { clave: 'jornada', nombre: 'Horario o marcas distintas', detalle: 'La jornada del grupo o las marcas no son las que usó el SIGA.' },
   { clave: 'no_laborable', nombre: 'Días no laborables', detalle: 'El SIGA esperaba trabajo en un día que el grupo no labora.' },
@@ -32,7 +33,7 @@ const min = (c) => c / 100;
 
 /**
  * Reparte la diferencia de un día (SIGA menos sistema) entre sus causas. Devuelve Map(causa -> centésimas de minuto).
- * En un día calculado se aplica una corrección a la vez (horario, salidas, refrigerio) y se anota cuánto cambia la deuda en cada paso;
+ * En un día calculado se aplica una corrección a la vez (jornada, salidas, tiempo fuera del horario, refrigerio) y se anota cuánto cambia la deuda en cada paso;
  * por construcción, los pasos suman la diferencia del día.
  */
 export function causasDelDia(d, grupo) {
@@ -48,10 +49,12 @@ export function causasDelDia(d, grupo) {
     const bruto = (s.at(-1) - s[0]) / 60;
     let enPares = 0; for (let i = 0; i + 1 < s.length; i += 2) enPares += (s[i + 1] - s[i]) / 60;
     const conBruto = cent(Math.max(0, jornada - bruto)); const conPares = cent(Math.max(0, jornada - enPares));
+    // El refrigerio se aplica antes que el recorte al horario: así el tiempo fuera del horario aparece aunque la persona pase la jornada
+    const conRefrigerio = cent(Math.max(0, jornada - (enPares - (d.refrigerio_desc_min || 0))));
+    const pasos = [['jornada', siga - conBruto], ['salidas', conBruto - conPares], ['refrigerio', conPares - conRefrigerio], ['fuera_horario', conRefrigerio - propia]];
     // Una centésima suelta es redondeo: se suma al paso siguiente en vez de aparecer como una causa propia
-    let j = siga - conBruto, sal = conBruto - conPares, ref = conPares - propia;
-    if (Math.abs(j) === 1 && (sal || ref)) { if (sal) sal += j; else ref += j; j = 0; }
-    anotar('jornada', j); anotar('salidas', sal); anotar('refrigerio', ref);
+    if (Math.abs(pasos[0][1]) === 1) { const sig = pasos.slice(1).find(([, v]) => v); if (sig) { sig[1] += pasos[0][1]; pasos[0][1] = 0; } }
+    for (const [k, v] of pasos) anotar(k, v);
   } else anotar(CAUSA_DE_ESTADO[d.estado] || 'permisos', siga - propia);
   return causas;
 }

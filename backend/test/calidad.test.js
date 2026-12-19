@@ -18,11 +18,17 @@ const dia = (fecha, horas, siga, ajuste) => ({ ...calcularDia(fecha, horas.map(m
 const causas = (d) => Object.fromEntries([...causasDelDia(d, OFICINA)].map(([k, v]) => [k, v / 100]));
 
 describe('causas de la diferencia', () => {
-  test('un día calculado se reparte en salidas y refrigerio, en ese orden', () => {
+  test('un día calculado se reparte en salidas, refrigerio y tiempo fuera del horario, en ese orden', () => {
     // 07:30-10:00 y 11:00-15:30 = 7 h. El SIGA ve 07:30-15:30 = 8 h y no cobra nada.
     assert.deepEqual(causas(dia('2026-10-05', ['07:30:00', '10:00:00', '11:00:00', '15:30:00'], 0)), { salidas: -60 });
     // 07:30-16:00 = 8,5 h; con una hora de refrigerio son 7,5 h
     assert.deepEqual(causas(dia('2026-10-05', ['07:30:00', '16:00:00'], 0)), { refrigerio: -30 });
+  });
+  test('lo trabajado fuera del horario es su propia causa: no tapa la tardanza', () => {
+    // 07:50-17:10: el SIGA ve 9 h 20 y no cobra nada; el sistema cobra los 20 min de tardanza
+    assert.deepEqual(causas(dia('2026-10-05', ['07:50:00', '17:10:00'], 0)), { fuera_horario: -20 });
+    // dentro de la tolerancia: el sistema perdona los 4 min
+    assert.deepEqual(causas(dia('2026-10-05', ['07:34:00', '16:30:00'], 0)), { refrigerio: -4, fuera_horario: 4 });
   });
   test('si el SIGA usó otras marcas, la parte que no se explica va a horario o marcas distintas', () => {
     assert.deepEqual(causas(dia('2026-10-05', ['07:30:00', '16:00:00'], 120)), { jornada: 120, refrigerio: -30 });

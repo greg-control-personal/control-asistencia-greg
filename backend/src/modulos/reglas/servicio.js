@@ -58,12 +58,13 @@ export function crearServicioReglas(db, auditoria) {
     },
     async parametros() {
       const ps = Object.fromEntries((await db.all('SELECT clave, valor FROM parametro')).map((p) => [p.clave, p.valor]));
-      return { rebote_segundos: Number(ps.rebote_segundos ?? 60), max_marcas_dia: Number(ps.max_marcas_dia ?? 6) };
+      return { rebote_segundos: Number(ps.rebote_segundos ?? 60), max_marcas_dia: Number(ps.max_marcas_dia ?? 6), margen_permanencia_min: Number(ps.margen_permanencia_min ?? 60) };
     },
     async guardarParametros(p, usuario) {
       await db.tx(async (t) => {
-        for (const k of ['rebote_segundos', 'max_marcas_dia']) {
+        for (const k of ['rebote_segundos', 'max_marcas_dia', 'margen_permanencia_min']) {
           if (p[k] === undefined) continue;
+          if (!Number.isFinite(Number(p[k])) || Number(p[k]) < 0) throw new ErrorHttp(400, `Valor inválido para ${k}`);
           await t.run('DELETE FROM parametro WHERE clave = ?', [k]);
           await t.run('INSERT INTO parametro (clave, valor) VALUES (?, ?)', [k, String(Number(p[k]))]);
         }
@@ -111,7 +112,7 @@ export function crearServicioReglas(db, auditoria) {
       const [grupos, feriados, reglasMotivo, p] = await Promise.all([this.grupos(), this.feriados(), this.reglasMotivo(), this.parametros()]);
       return {
         grupos: new Map(grupos.map((g) => [g.codigo, g])),
-        ctx: { reboteSeg: p.rebote_segundos, maxMarcas: p.max_marcas_dia, feriados: new Map(feriados.map((f) => [f.fecha, f.descripcion])),
+        ctx: { reboteSeg: p.rebote_segundos, maxMarcas: p.max_marcas_dia, margenPermanencia: p.margen_permanencia_min, feriados: new Map(feriados.map((f) => [f.fecha, f.descripcion])),
           reglasMotivo, justifican: new Set(reglasMotivo.filter((r) => Number(r.justifica_dia) === 1).map((r) => r.categoria)) },
       };
     },

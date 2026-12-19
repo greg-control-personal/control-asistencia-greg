@@ -30,10 +30,10 @@ export function crearServicioReportes(db, asistencia, vacaciones = null, auditor
     async detalleCsv(desde, hasta, dni) {
       const filas = await asistencia.detalleParaExportar(desde, hasta, dni);
       const cab = ['DNI', 'Trabajador', 'Grupo', 'Fecha', 'Día', 'Marcas (M = manual)', 'Motivos', 'Estado', 'Revisar', 'Tardanza', 'Salida anticipada',
-        'Tiempo efectivo', 'Por recuperar (propuesta)', 'Exceso', 'SIGA laborado', 'SIGA por recuperar', 'Ajuste', 'Observaciones'];
+        'Tiempo efectivo', 'Por recuperar (propuesta)', 'De eso, por tardanza', 'De eso, por regularizar', 'Después de la salida', 'Permanencia sin papeleta', 'SIGA laborado', 'SIGA por recuperar', 'Ajuste', 'Observaciones'];
       return csv([cab, ...filas.map(({ t, d }) => [anonimizar ? '' : t.dni, t.nombres, t.grupo, d.fecha, d.dia,
         d.marcas.map((m) => m.hora + (m.manual ? ' (M)' : '')).join(' '), d.motivos.join(' / '), d.estado, d.revisar ? 'SÍ' : '',
-        hm(d.tardanza_min), hm(d.salida_ant_min), hm(d.efectivo_min), hm(d.deuda_min), hm(d.exceso_min),
+        hm(d.tardanza_min), hm(d.salida_ant_min), hm(d.efectivo_min), hm(d.deuda_min), hm(d.deuda_tardanza_min), hm(d.por_regularizar_min), hm(d.exceso_min), hm(d.permanencia_min),
         hm(d.siga?.laborado_min), hm(d.siga?.deuda_min), d.ajuste ? `${d.ajuste.tipo}: ${d.ajuste.nota}` : '', d.observaciones.join('; ')])]);
     },
     async comparacionCsv(desde, hasta) {

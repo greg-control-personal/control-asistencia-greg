@@ -40,7 +40,8 @@ export function crearServicioAsistencia(db, reglas, auditoria, vacaciones = null
         const ms = porFecha.get(f) || [];
         return { fecha: f, dia: DIAS[(new Date(`${f}T00:00:00Z`).getUTCDay() + 6) % 7], marcas: ms.map((m) => ({ hora: m.hora, manual: m.manual, motivo: m.motivo || '' })),
           rebotes: 0, manuales: ms.filter((m) => m.manual).length, motivos: [], estado: ms.length ? 'SIN CÁLCULO' : 'DESCANSO', revisar: false,
-          efectivo_min: null, tardanza_min: 0, salida_ant_min: 0, deuda_min: null, exceso_min: 0, compensable_min: 0,
+          efectivo_min: null, en_horario_min: null, tardanza_min: 0, salida_ant_min: 0, deuda_min: null, deuda_tardanza_min: 0, por_regularizar_min: 0,
+          exceso_min: 0, permanencia_min: 0, compensable_min: 0,
           observaciones: [grupo ? 'Grupo sin cálculo automático' : 'Trabajador sin grupo de control asignado'] };
       });
     } else {
@@ -61,25 +62,32 @@ export function crearServicioAsistencia(db, reglas, auditoria, vacaciones = null
         d.observaciones = [...d.observaciones, `Las marcas cambiaron después del ajuste del ${a.creado_en.slice(0, 10)}; revisar`];
         continue;
       }
-      if (a.tipo === 'JUSTIFICADO') { d.estado = 'JUSTIFICADO'; d.deuda_min = 0; d.revisar = false; }
-      else if (a.tipo === 'FALTA CONFIRMADA') { d.estado = 'FALTA'; d.deuda_min = grupo?.jornada_min ?? null; d.revisar = false; }
-      else if (a.tipo === 'COMPENSACIÓN CONFIRMADA') { d.estado = 'COMPENSADO'; d.deuda_min = 0; d.revisar = false; }
+      if (a.tipo === 'NOTA') continue;
+      // Un ajuste decide el día completo: la falta se descuenta como día, no como tardanza ni como horas por regularizar
+      d.deuda_tardanza_min = 0; d.por_regularizar_min = 0; d.revisar = false;
+      if (a.tipo === 'JUSTIFICADO') { d.estado = 'JUSTIFICADO'; d.deuda_min = 0; }
+      else if (a.tipo === 'FALTA CONFIRMADA') { d.estado = 'FALTA'; d.deuda_min = grupo?.jornada_min ?? null; }
+      else if (a.tipo === 'COMPENSACIÓN CONFIRMADA') { d.estado = 'COMPENSADO'; d.deuda_min = 0; }
     }
     return { trabajador: trab, grupo, dias, totales: totalizar(dias), cobertura };
   }
 
   function totalizar(dias) {
     const t = { dias: dias.length, por_estado: {}, deuda_min: 0, deuda_siga_min: 0, exceso_min: 0, tardanzas: 0, tardanza_min: 0,
+      deuda_tardanza_min: 0, por_regularizar_min: 0, permanencias: 0, permanencia_min: 0, faltas: 0,
       manuales: 0, revisar: 0, compensable_min: 0, deuda_siga_por_estado: {}, deuda_por_estado: {} };
     for (const d of dias) {
       t.por_estado[d.estado] = (t.por_estado[d.estado] || 0) + 1;
       t.deuda_min += d.deuda_min || 0; t.exceso_min += d.exceso_min || 0; t.manuales += d.manuales; t.compensable_min += d.compensable_min || 0;
       if (d.tardanza_min > 0) { t.tardanzas++; t.tardanza_min += d.tardanza_min; }
+      t.deuda_tardanza_min += d.deuda_tardanza_min || 0; t.por_regularizar_min += d.por_regularizar_min || 0;
+      if (d.permanencia_min > 0) { t.permanencias++; t.permanencia_min += d.permanencia_min; }
+      if (d.estado === 'FALTA') t.faltas++;
       if (d.revisar) t.revisar++;
       t.deuda_por_estado[d.estado] = (t.deuda_por_estado[d.estado] || 0) + (d.deuda_min || 0);
       if (d.siga) { t.deuda_siga_min += d.siga.deuda_min; t.deuda_siga_por_estado[d.estado] = (t.deuda_siga_por_estado[d.estado] || 0) + d.siga.deuda_min; }
     }
-    for (const k of ['deuda_min', 'deuda_siga_min', 'exceso_min', 'tardanza_min', 'compensable_min']) t[k] = r2(t[k]);
+    for (const k of ['deuda_min', 'deuda_siga_min', 'exceso_min', 'tardanza_min', 'compensable_min', 'deuda_tardanza_min', 'por_regularizar_min', 'permanencia_min']) t[k] = r2(t[k]);
     return t;
   }
 

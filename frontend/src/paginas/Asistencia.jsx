@@ -56,7 +56,9 @@ function Mes({ datos, mes, desde, hasta, diaAbierto, abrir, cerrar, recargar }) 
         <>
           <dl className="totales">
             <div><dt>Por recuperar</dt><dd>{horas(tot.deuda_min)}</dd><span>SIGA: {horas(tot.deuda_siga_min)}</span></div>
-            <div><dt>Días con tardanza</dt><dd>{tot.tardanzas}</dd><span>{hm(tot.tardanza_min)} en total</span></div>
+            <div><dt>Días con tardanza</dt><dd>{tot.tardanzas}</dd><span>{hm(tot.deuda_tardanza_min)} a descontar (no se compensan)</span></div>
+            <div><dt>Por regularizar</dt><dd className={tot.por_regularizar_min ? 'alerta' : ''}>{horas(tot.por_regularizar_min)}</dd><span>salidas antes de hora o en la jornada</span></div>
+            {tot.permanencias > 0 && <div><dt>Permanencias sin papeleta</dt><dd>{tot.permanencias}</dd><span>{hm(tot.permanencia_min)} no se pagan ni compensan</span></div>}
             <div><dt>Por revisar</dt><dd className={tot.revisar ? 'alerta' : ''}>{tot.revisar}</dd><span>días</span></div>
             <div><dt>Marcas manuales</dt><dd>{tot.manuales}</dd><span>registradas en el SIGA</span></div>
             {tot.compensable_min > 0 && <div><dt>Fines de semana trabajados</dt><dd>{tot.por_estado['DÍA A COMPENSAR'] || 0}</dd><span>{tot.por_estado['COMPENSADO (SUGERIDO)'] || 0} días libres sugeridos (cuenta desde enero)</span></div>}
@@ -127,7 +129,9 @@ function DetalleDia({ dia, dni, grupo, recargar }) {
         <dt>Tardanza</dt><dd>{dia.tardanza_min ? hm(dia.tardanza_min) : '—'}</dd>
         <dt>Salida anticipada</dt><dd>{dia.salida_ant_min ? hm(dia.salida_ant_min) : '—'}</dd>
         <dt>Por recuperar</dt><dd><b>{dia.deuda_min === null ? 'Sin calcular' : hm(dia.deuda_min)}</b></dd>
-        {dia.exceso_min > 0 && <><dt>Tiempo adicional</dt><dd>{hm(dia.exceso_min)}</dd></>}
+        {dia.deuda_tardanza_min > 0 && <><dt>De eso, por tardanza</dt><dd>{hm(dia.deuda_tardanza_min)} a descontar</dd></>}
+        {dia.por_regularizar_min > 0 && <><dt>De eso, por regularizar</dt><dd>{hm(dia.por_regularizar_min)} (recuperar o descontar)</dd></>}
+        {dia.exceso_min > 0 && <><dt>Después de la salida</dt><dd>{hm(dia.exceso_min)}{dia.permanencia_min > 0 ? ', sin papeleta: no se paga ni compensa' : ''}</dd></>}
       </dl>
       {dia.siga && (
         <>

@@ -38,7 +38,7 @@ export function depurar(marcas, reboteSeg) {
 /**
  * Calcula un día.
  * grupo: { entrada, salida, jornada_min, tolerancia_min, refrigerio_min, refrigerio_ini, refrigerio_fin, dias_laborables:[0..6], fin_semana }
- * ctx:   { reboteSeg, maxMarcas, feriados: Map(fecha -> nombre), vacaciones?: Map(fecha -> expediente), reglasMotivo, justifican: Set(categoria) }
+ * ctx:   { reboteSeg, maxMarcas, margenPermanencia (min), feriados: Map(fecha -> nombre), vacaciones?: Map(fecha -> expediente), reglasMotivo, justifican: Set(categoria) }
  */
 export function calcularDia(fecha, marcas, grupo, ctx) {
   const { limpias, rebotes } = depurar(marcas, ctx.reboteSeg);
@@ -50,7 +50,8 @@ export function calcularDia(fecha, marcas, grupo, ctx) {
   const d = {
     fecha, dia: DIAS[diaSemana(fecha)], marcas: limpias.map((m) => ({ hora: m.hora, manual: !!m.manual, motivo: m.motivo || '' })),
     rebotes, manuales: manuales.length, motivos: categorias, estado: '', revisar: false,
-    efectivo_min: null, tardanza_min: 0, salida_ant_min: 0, deuda_min: null, exceso_min: 0, compensable_min: 0, observaciones: obs,
+    efectivo_min: null, en_horario_min: null, tardanza_min: 0, salida_ant_min: 0, deuda_min: null, deuda_tardanza_min: 0, por_regularizar_min: 0,
+    exceso_min: 0, permanencia_min: 0, refrigerio_desc_min: 0, compensable_min: 0, observaciones: obs,
   };
   const justifica = categorias.find((c) => ctx.justifican.has(c));
   if (justifica) { d.estado = justifica; d.deuda_min = 0; obs.push('Registrado en el SIGA como marca manual'); return d; }
@@ -73,22 +74,35 @@ export function calcularDia(fecha, marcas, grupo, ctx) {
   }
   const pares = [];
   for (let i = 0; i < n; i += 2) pares.push([seg(limpias[i].hora), seg(limpias[i + 1].hora)]);
-  let efectivo = pares.reduce((s, [a, b]) => s + (b - a), 0) / 60;
-  if (grupo.refrigerio_min && pares.length === 1 && grupo.refrigerio_ini && grupo.refrigerio_fin) {
-    const [a, b] = pares[0];
-    if (a <= seg(`${grupo.refrigerio_ini}:00`) && b >= seg(`${grupo.refrigerio_fin}:00`)) {
-      efectivo -= grupo.refrigerio_min; obs.push(`Se descontaron ${grupo.refrigerio_min} min de refrigerio (no marcado)`);
-    }
-  }
+  const refrigerio = grupo.refrigerio_min && pares.length === 1 && grupo.refrigerio_ini && grupo.refrigerio_fin
+    && pares[0][0] <= seg(`${grupo.refrigerio_ini}:00`) && pares[0][1] >= seg(`${grupo.refrigerio_fin}:00`) ? grupo.refrigerio_min : 0;
+  const efectivo = pares.reduce((s, [a, b]) => s + (b - a), 0) / 60 - refrigerio;
+  d.refrigerio_desc_min = refrigerio;
+  if (refrigerio) obs.push(`Se descontaron ${refrigerio} min de refrigerio (no marcado)`);
   if (pares.length > 1) obs.push(`${pares.length - 1} salida(s) intermedia(s) descontada(s)`);
   d.efectivo_min = r2(efectivo);
   if (laborable) {
-    const ent = seg(`${grupo.entrada}:00`) / 60, sal = seg(`${grupo.salida}:00`) / 60;
-    const primera = pares[0][0] / 60, ultima = pares[pares.length - 1][1] / 60;
-    if (primera > ent + grupo.tolerancia_min) d.tardanza_min = r2(primera - ent);
-    if (ultima < sal) d.salida_ant_min = r2(sal - ultima);
-    d.deuda_min = r2(Math.max(0, grupo.jornada_min - efectivo));
-    d.exceso_min = r2(Math.max(0, efectivo - grupo.jornada_min));
+    // Puntualidad (ADR-013): solo cuenta el tiempo dentro del horario. Llegar temprano o quedarse después no completa la jornada,
+    // así que la tardanza no se compensa saliendo más tarde. Los minutos dentro de la tolerancia se perdonan.
+    const ent = seg(`${grupo.entrada}:00`), sal = seg(`${grupo.salida}:00`), tol = grupo.tolerancia_min * 60;
+    const primera = pares[0][0], ultima = pares[pares.length - 1][1];
+    const tarde = primera > ent + tol;
+    if (tarde) d.tardanza_min = r2((Math.min(primera, sal) - ent) / 60);
+    if (ultima < sal) d.salida_ant_min = r2((sal - Math.max(ultima, ent)) / 60);
+    const recorte = pares.map(([a, b], i) => [i === 0 && !tarde ? ent : Math.max(a, ent), Math.min(b, sal)]);
+    const enHorario = recorte.reduce((s, [a, b]) => s + Math.max(0, b - a), 0) / 60;
+    d.en_horario_min = r2(enHorario);
+    d.deuda_min = r2(Math.max(0, grupo.jornada_min - (enHorario - refrigerio)));
+    // La deuda se reparte: la parte que causa la tardanza se descuenta siempre; el resto (salida anticipada o salidas en medio
+    // de la jornada) queda por regularizar: con papeleta, a recuperar o a descontar.
+    d.deuda_tardanza_min = r2(Math.min(d.tardanza_min, d.deuda_min));
+    d.por_regularizar_min = r2(d.deuda_min - d.deuda_tardanza_min);
+    d.exceso_min = r2(Math.max(0, ultima - Math.max(sal, primera)) / 60);
+    if (d.exceso_min > (ctx.margenPermanencia ?? 60)) {
+      d.permanencia_min = d.exceso_min;
+      obs.push(`Se quedó ${Math.round(d.exceso_min)} min después de la salida sin papeleta: no se paga ni compensa`);
+    }
+    if (d.tardanza_min && d.exceso_min) obs.push('La tardanza no se compensa con el tiempo después de la salida');
     d.estado = d.tardanza_min || d.deuda_min ? 'CON OBSERVACIÓN' : 'NORMAL';
   } else {
     d.deuda_min = 0;
