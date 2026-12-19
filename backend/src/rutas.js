@@ -8,6 +8,7 @@ import { ESTADOS } from './modulos/asistencia/motor.js';
 import { libroCalidad } from './modulos/calidad/excel.js';
 import { libroConsolidado, libroCierre } from './modulos/vacaciones/excel.js';
 import { libroDescuentos } from './modulos/descuentos/excel.js';
+import { libroPanel } from './modulos/panel/excel.js';
 
 export function registrarRutas(r, s, cfg) {
   const u = (ctx) => ctx.sesion.usuario;
@@ -92,6 +93,13 @@ export function registrarRutas(r, s, cfg) {
     const d = await s.descuentos.delMes(ctx.consulta.mes);
     enviarArchivo(ctx.res, `descuentos_referenciales_${d.mes}.xlsx`, XLSX, libroDescuentos(d));
   }, des);
+
+  // Panel de puntualidad (módulo opcional)
+  r.get('/api/panel', (ctx) => s.panel.delMes(ctx.consulta.mes), { modulo: 'panel' });
+  r.get('/api/exportar/panel.xlsx', async (ctx) => {
+    const p = await s.panel.delMes(ctx.consulta.mes);
+    enviarArchivo(ctx.res, `puntualidad_${p.mes}.xlsx`, XLSX, libroPanel(p));
+  }, { modulo: 'panel' });
 
   // Vacaciones (las rutas fijas van antes que las que llevan :dni)
   r.get('/api/vacaciones', (ctx) => s.vacaciones.resumen(ctx.consulta.corte));

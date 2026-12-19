@@ -13,6 +13,7 @@ import { crearServicioAsistencia } from './modulos/asistencia/servicio.js';
 import { crearServicioPapeletas } from './modulos/papeletas/servicio.js';
 import { crearServicioLlamados } from './modulos/llamados/servicio.js';
 import { crearServicioDescuentos } from './modulos/descuentos/servicio.js';
+import { crearServicioPanel } from './modulos/panel/servicio.js';
 import { crearServicioIncidencias } from './modulos/incidencias/servicio.js';
 import { crearServicioCalidad } from './modulos/calidad/servicio.js';
 import { crearServicioReportes } from './modulos/reportes/servicio.js';
@@ -39,6 +40,7 @@ export async function crearAplicacion(cfg) {
     llamados: crearServicioLlamados(db, asistencia, reglas, auditoria),
     descuentos: crearServicioDescuentos(db, asistencia, reglas, auditoria),
   };
+  s.panel = crearServicioPanel(db, asistencia, reglas, s.descuentos, s.llamados);
   const enrutador = crearEnrutador({ publico: cfg.publico, sesiones: s.sesiones, modulos: () => reglas.modulos() });
   registrarRutas(enrutador, s, cfg);
   const servidor = http.createServer((req, res) => enrutador.atender(req, res));

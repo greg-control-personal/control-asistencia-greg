@@ -18,11 +18,12 @@ import Calidad from './paginas/Calidad.jsx';
 import Papeletas from './paginas/Papeletas.jsx';
 import Llamados from './paginas/Llamados.jsx';
 import Descuentos from './paginas/Descuentos.jsx';
+import Panel from './paginas/Panel.jsx';
 import './estilos.css';
 
 // El tercer elemento, si existe, es el módulo opcional del que depende la sección: si está apagado, no se muestra.
 const MENU = [
-  ['inicio', 'Inicio'], ['revisar', 'Días por revisar'], ['asistencia', 'Asistencia por trabajador'], ['papeletas', 'Papeletas', 'papeletas'], ['llamados', 'Llamados de atención', 'llamados'], ['descuentos', 'Descuentos', 'descuentos'], ['vacaciones', 'Vacaciones'], ['importar', 'Importar del SIGA'],
+  ['inicio', 'Inicio'], ['panel', 'Panel de puntualidad', 'panel'], ['revisar', 'Días por revisar'], ['asistencia', 'Asistencia por trabajador'], ['papeletas', 'Papeletas', 'papeletas'], ['llamados', 'Llamados de atención', 'llamados'], ['descuentos', 'Descuentos', 'descuentos'], ['vacaciones', 'Vacaciones'], ['importar', 'Importar del SIGA'],
   ['personal', 'Personal'], ['comparacion', 'Comparación con el SIGA'], ['calidad', 'Calidad de datos'], ['historial', 'Historial y cambios'], ['configuracion', 'Reglas y configuración'],
 ];
 
@@ -85,7 +86,7 @@ function App() {
   const salir = async () => { await api.del('/api/sesion').catch(() => {}); setSesion(null); };
   const [pag, param] = partes;
   const PAGINAS = { inicio: Inicio, revisar: PorRevisar, asistencia: Asistencia, vacaciones: Vacaciones, importar: Importar, personal: Personal,
-    comparacion: Comparacion, calidad: Calidad, historial: Historial, configuracion: Configuracion, papeletas: Papeletas, llamados: Llamados, descuentos: Descuentos };
+    comparacion: Comparacion, calidad: Calidad, historial: Historial, configuracion: Configuracion, papeletas: Papeletas, llamados: Llamados, descuentos: Descuentos, panel: Panel };
   const opcional = MENU.find(([k]) => k === pag)?.[2];
   const Pagina = (opcional && !modulos.estado[opcional]) ? Inicio : (PAGINAS[pag] || Inicio);
   return (
