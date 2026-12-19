@@ -42,7 +42,7 @@ Educación de Lambayeque (GRED). La usa una sola persona, la responsable del ár
 5. **Lo que se pueda desplegar ya, gana.** Las prácticas terminan el **18/12/2026**. No se reescribe el
    stack ni se migra a microservicios.
 
-## Stack y estructura (v0.6.0)
+## Stack y estructura (v0.7.0)
 
 - **Backend:** Node.js 22.13+ (`node:http`, `node:sqlite`), sin dependencias de runtime. MySQL es
   opcional vía `mysql2` (`optionalDependencies`) y nunca se probó a fondo.
@@ -62,22 +62,25 @@ Educación de Lambayeque (GRED). La usa una sola persona, la responsable del ár
   - `incidencias`: días por revisar;
   - `reportes`: comparación con el SIGA y CSV;
   - `auditoria`: historial encadenado con hash (`cadena.js`, ADR-011); todo cambio se registra con `registrar(..., t)` en su misma transacción.
-- **Otros archivos del backend:** `config.js`, `db/` (esquema v1 **congelado**, migraciones 1–4, `preparar.js`,
+  - **opcionales** (ADR-012; se ocultan en *Reglas y configuración → Módulos*, el enrutador responde 403 con `{ modulo }`):
+    `papeletas` (`motor.js`: aplicarPapeletas, saldoDelMes), `llamados`, `descuentos` (`motor.js`, `excel.js`; apagado de fábrica) y
+    `panel` (`motor.js`, `excel.js`).
+- **Otros archivos del backend:** `config.js`, `db/` (esquema v1 **congelado**, migraciones 1–7, `preparar.js`,
   sqlite, mysql), `respaldo.js`, `restaurar.js`, `feriados.js` (Semana Santa calculada), `xlsx.js` (Excel sin
-  dependencias), `anonimizar.js`, `tiempo.js` (hora local), `cli.js`, `servidor.js`, `rutas.js` (50 endpoints), `semilla.js`.
+  dependencias), `anonimizar.js`, `tiempo.js` (hora local), `cli.js`, `servidor.js`, `rutas.js` (71 endpoints), `semilla.js`.
 - **Cambios a la base:** nunca editar `db/esquema.js`; agregar una migración al final de `db/migraciones.js` (una prueba lo vigila).
-- **Pruebas:** `backend/test/*.test.js`, 103 pruebas (y 6 `todo` con reglas de vacaciones por confirmar) con `node --test test/*.test.js`.
+- **Pruebas:** `backend/test/*.test.js`, 131 pruebas (y 6 `todo` con reglas de vacaciones por confirmar) con `node --test test/*.test.js`.
 - **Herramientas:**
   - `scripts/generar-demo.js` y `scripts/empaquetar.js`;
   - `instalacion/windows/*.bat` (deben guardarse en CRLF y ASCII);
   - CI en `.github/workflows/`.
-- **Documentación del repositorio** (al día con la v0.6.0):
+- **Documentación del repositorio** (al día con la v0.7.0):
   - `docs/ESTADO-ACTUAL.md` (historial de versiones, pendientes, ramas);
   - `docs/arquitectura.md` y diagramas Mermaid en `docs/arquitectura/`;
-  - `docs/casos-de-uso.md` (CU01–CU20);
-  - `docs/reglas-de-negocio.md` (RN01–RN25);
+  - `docs/casos-de-uso.md` (CU01–CU26);
+  - `docs/reglas-de-negocio.md` (RN01–RN34);
   - `docs/despliegue.md`;
-  - `docs/decisiones/ADR-001..011`;
+  - `docs/decisiones/ADR-001..013`;
   - `docs/auditoria-2026-12-12.md` (diagnóstico inicial) y `docs/Estado-del-sistema-y-mejoras.docx` (versión sencilla).
 
 ### Comandos
@@ -94,6 +97,10 @@ Cuenta de la demo: `demo` / `demo1234` (datos ficticios).
 
 ## Reglas de negocio clave (el detalle está en docs/reglas-de-negocio.md)
 
+- **Puntualidad (v0.7.0, ADR-013, pedido del docente):** solo cuenta el tiempo dentro del horario; la tardanza se descuenta y no se
+  compensa con tiempo extra; la salida antes de hora queda por regularizar (papeleta: con goce, a recuperar o a descontar; sin papeleta,
+  la responsable decide en el mes y al cierre se descuenta); quedarse más de 60 min sin papeleta se señala y no se paga; llamado de
+  atención con 3 tardanzas al mes. Margen, límite y base de descuento son parámetros provisionales.
 - **OFICINA:** de 07:30 a 16:30, con 5 minutos de tolerancia (de 07:30 a 07:35). El refrigerio de
   60 minutos es **provisional**, no está confirmado por el área.
 - **LIMPIEZA:** de 05:30 a 13:30. El fin de semana trabajado se compensa.
@@ -125,16 +132,18 @@ Cuenta de la demo: `demo` / `demo1234` (datos ficticios).
 
 El detalle está en `docs/ESTADO-ACTUAL.md`. En resumen:
 
-- **Versión 0.6.0**, en la rama `feat/auditoria-sellada`. **`main` sigue en la v0.2.0** y nada se subió al remoto.
+- **Versión 0.7.0**, en la rama `feat/puntualidad`. **`main` sigue en la v0.2.0** y nada se subió al remoto.
 - **Hecho:** auditoría del código; correcciones (deuda inventada, feriados, restauración, instaladores, migraciones);
-  **V** cuenta de vacaciones; **Q** calidad de datos; **S** historial encadenado. 103 pruebas pasan.
+  **V** cuenta de vacaciones; **Q** calidad de datos; **S** historial encadenado; **pedidos del docente** (módulos ocultables,
+  tardanza sin compensar, papeletas, llamados, descuentos, panel). 131 pruebas pasan.
 - **Producción.** La beta (v0.2.0) corre en la PC de la oficina, instalada con `git clone` porque el instalador viejo
-  fallaba. La v0.6.0 todavía no se instaló allí.
+  fallaba. La v0.7.0 todavía no se instaló allí.
 - **Falta:** confirmar las reglas de vacaciones con la resolución interna; instalar y probar en la oficina; ajustar
   los umbrales de calidad con datos reales.
 - **Pospuesto por el usuario:** anonimización (H5), limpieza de datos de la laptop y subir a GitHub.
 - **Feedback del docente:** el sistema "pecaba de simple". Los módulos V, Q y S responden a eso: son conciliación
-  entre fuentes con motores de reglas probados.
+  entre fuentes con motores de reglas probados. En la asesoría de diciembre pidió además el control de puntualidad de la v0.7.0,
+  con todo ocultable hasta que la oficina lo active.
 - **SISGEDO** (sistema de trámite documentario): **no se integra**. Del expediente solo se guarda el
   número como sustento. Los PDF y Excel de ejemplo que trajo la responsable tienen DNI y nombres reales:
   nunca van al repositorio; para pruebas se usan equivalentes ficticios.

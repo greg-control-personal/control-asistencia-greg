@@ -25,6 +25,12 @@ Sistema externo: **SIGA** (fuente de las marcaciones).
 | CU18 | Generar el cierre de año de vacaciones | Responsable | Vacaciones | Alta | Implementado (v0.4) |
 | CU19 | Ver por qué difieren el SIGA y el sistema, por causa y por día | Responsable | Calidad de datos | Alta | Implementado (v0.5) |
 | CU20 | Revisar los indicadores de calidad y los casos poco comunes | Responsable | Calidad de datos | Media | Implementado (v0.5) |
+| CU21 | Activar u ocultar los módulos opcionales | Responsable | Reglas | Media | Implementado (v0.7) |
+| CU22 | Registrar o anular una papeleta del jefe inmediato | Responsable | Papeletas | Alta | Implementado (v0.7) |
+| CU23 | Decidir si las horas sin papeleta del mes se recuperan o se descuentan | Responsable | Papeletas | Alta | Implementado (v0.7) |
+| CU24 | Generar, entregar o anular un llamado de atención por tardanzas | Responsable | Llamados | Media | Implementado (v0.7) |
+| CU25 | Registrar sueldos y consultar el descuento referencial del mes | Responsable | Descuentos | Baja (módulo apagado) | Implementado (v0.7) |
+| CU26 | Consultar el panel de puntualidad diario, semanal y mensual, y descargarlo | Responsable | Panel | Media | Implementado (v0.7) |
 
 ## CU06 — Importar reportes del SIGA (detalle)
 **Precondición:** la responsable exportó del SIGA el "Reporte de marcaciones" de uno o más trabajadores.

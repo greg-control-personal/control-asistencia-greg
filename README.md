@@ -6,7 +6,7 @@ grupo de trabajadores (oficina, limpieza…) y clasifica cada día: normal, tard
 feriado, compensación de fin de semana. No modifica el SIGA: los datos entran en una sola dirección.
 
 > Proyecto de prácticas pre profesionales (USS) — Alexis Martin Chang Montenegro y Jhayssson Styven Requejo Huaman.
-> **Estado: prototipo funcional (v0.6).** Las reglas marcadas como provisionales deben validarse con la responsable del área.
+> **Estado: prototipo funcional (v0.7).** Las reglas marcadas como provisionales deben validarse con la responsable del área.
 
 ## Probarlo en 1 minuto (modo demo, datos ficticios)
 Requisito: **Node.js 22.13 o superior** (se recomienda la versión LTS más reciente). No necesita MySQL ni `npm install`.

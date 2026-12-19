@@ -1,0 +1,28 @@
+Métricas con datos-demo (7 trabajadores ficticios, del 01/01/2026 al 16/10/2026). Generado el 18/12/2026.
+
+== Antes (motor de la v0.6.0: el tiempo después de la salida tapaba la tardanza)
+{"trabajadores":7,"deuda":"270.6 h","siga":"1441.6 h","tardanzas":178,"tardanza_descuento":"0.0 h","por_regularizar":"0.0 h","permanencias":0,"exceso":"710.8 h"}
+70000106 LIMPIEZA deuda 1.0 h tard 69 0.0 h regul 0.0 h perm -
+70000103 OFICINA deuda 40.0 h tard 0 0.0 h regul 0.0 h perm -
+70000104 OFICINA deuda 95.5 h tard 26 0.0 h regul 0.0 h perm -
+70000105 OFICINA deuda 25.5 h tard 0 0.0 h regul 0.0 h perm -
+70000101 OFICINA deuda 8.0 h tard 0 0.0 h regul 0.0 h perm -
+70000102 OFICINA deuda 36.1 h tard 83 0.0 h regul 0.0 h perm -
+70000107 LIMPIEZA deuda 64.5 h tard 0 0.0 h regul 0.0 h perm -
+
+== Después (v0.7.0: solo cuenta el tiempo dentro del horario; margen de permanencia 60 min)
+{"trabajadores":7,"deuda":"332.5 h","siga":"1441.6 h","tardanzas":178,"tardanza_descuento":"61.6 h","por_regularizar":"22.9 h","permanencias":98,"exceso":"583.3 h"}
+70000106 LIMPIEZA deuda 16.1 h tard 69 16.0 h regul 0.1 h perm 98
+70000103 OFICINA deuda 40.5 h tard 0 0.0 h regul 0.5 h perm 0
+70000104 OFICINA deuda 103.5 h tard 26 15.2 h regul 0.3 h perm 0
+70000105 OFICINA deuda 44.6 h tard 0 0.0 h regul 20.6 h perm 0
+70000101 OFICINA deuda 8.4 h tard 0 0.0 h regul 0.4 h perm 0
+70000102 OFICINA deuda 54.9 h tard 83 30.4 h regul 0.5 h perm 0
+70000107 LIMPIEZA deuda 64.6 h tard 0 0.0 h regul 0.6 h perm 0
+
+== Días con permanencia según el margen (días calculados)
+margen 5: 1022 de 1246 días
+margen 15: 782 de 1246 días
+margen 30: 414 de 1246 días
+margen 60: 98 de 1246 días
+margen 120: 50 de 1246 días

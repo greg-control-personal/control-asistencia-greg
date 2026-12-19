@@ -57,6 +57,10 @@ flowchart TB
 | Incidencias | Marcas manuales, catálogo de motivos, días "a revisar", alertas | RF7, RF8, RF9 | Jhayssson |
 | Reportes | Reportes con filtros, PDF/Excel, dashboard | RF10, RF11 | Jhayssson |
 | Auditoría | Registro de cambios (incluidos los cambios detectados entre importaciones) | RF12, RNF16 | Jhayssson |
+| Papeletas (opcional) | Permisos, permanencias y recuperaciones firmadas por el jefe; saldo de horas del mes ([ADR-013](decisiones/ADR-013-puntualidad-y-regularizacion.md)) | RF6, RF8 | Alexis |
+| Llamados (opcional) | Llamado de atención y memorando al acumular tardanzas en el mes | RF9, RF12 | Jhayssson |
+| Descuentos (opcional, apagado) | Sueldos y descuento referencial por tardanzas, faltas y horas no regularizadas | RF10 | Alexis |
+| Panel (opcional) | Indicadores de puntualidad diarios, semanales y mensuales, con Excel | RF10, RF11 | Jhayssson |
 
 ## 3. Modelo de datos (núcleo)
 | Tabla | Contenido |
@@ -72,6 +76,9 @@ flowchart TB
 | `motivo_regla` | Catálogo normalizado (VACACIONES, FALLA DEL BIOMÉTRICO…) y sus palabras clave |
 | `ajuste_dia` | Decisiones de la responsable (confirmar compensación, justificar). **Nunca** lo pisa una importación |
 | `goce_vacacional` | Vacaciones por trabajador: fechas, periodo, expediente del SISGEDO y días que dice el documento ([ADR-009](decisiones/ADR-009-cuenta-de-vacaciones.md)) |
+| `papeleta`, `regularizacion` | Papeletas del jefe inmediato y decisión mensual sobre las horas sin papeleta ([ADR-013](decisiones/ADR-013-puntualidad-y-regularizacion.md)) |
+| `llamado_atencion` | Llamados de atención: número, tardanzas del mes, estado (generado, entregado, anulado) |
+| `trabajador_sueldo` | Sueldo con fecha de vigencia, para el descuento referencial. Dato personal: no sale en la copia anonimizada |
 | `usuario`, `auditoria` (encadenada, [ADR-011](decisiones/ADR-011-historial-encadenado.md)) | Seguridad y trazabilidad |
 
 ## 4. Regla de importación
@@ -91,8 +98,14 @@ backend/src/
   feriados.js           feriados nacionales por año, con Semana Santa calculada
   modulos/<módulo>/     servicio.js de cada módulo (lógica de negocio)
   modulos/asistencia/motor.js   cálculo diario (funciones puras, con pruebas)
+  modulos/papeletas/motor.js    papeletas y saldo del mes (funciones puras)
+  modulos/{llamados,descuentos,panel}/   módulos opcionales (ADR-012)
 frontend/src/paginas/   una pantalla por sección
 ```
 El cálculo no se guarda: se hace al consultar, a partir de las marcas y las reglas vigentes, por lo que cambiar una regla
 actualiza todos los días al instante. Solo se calculan los días cubiertos por alguna importación (`modulos/asistencia/cobertura.js`);
 los periodos sin importar entre dos reportes se omiten y la pantalla lo avisa.
+
+## 6. Módulos opcionales
+Papeletas, Llamados, Descuentos y Panel se activan u ocultan en *Reglas y configuración → Módulos* ([ADR-012](decisiones/ADR-012-modulos-opcionales.md)).
+El enrutador revisa el módulo de cada ruta (`{ modulo: 'papeletas' }`) y responde 403 si está apagado; el menú se arma con el mismo estado.
