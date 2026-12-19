@@ -69,14 +69,15 @@ Educación de Lambayeque (GRED). La usa una sola persona, la responsable del ár
   sqlite, mysql), `respaldo.js`, `restaurar.js`, `feriados.js` (Semana Santa calculada), `xlsx.js` (Excel sin
   dependencias), `anonimizar.js`, `tiempo.js` (hora local), `cli.js`, `servidor.js`, `rutas.js` (71 endpoints), `semilla.js`.
 - **Cambios a la base:** nunca editar `db/esquema.js`; agregar una migración al final de `db/migraciones.js` (una prueba lo vigila).
-- **Pruebas:** `backend/test/*.test.js`, 131 pruebas (y 6 `todo` con reglas de vacaciones por confirmar) con `node --test test/*.test.js`.
+- **Pruebas:** `backend/test/*.test.js`, 144 pruebas (incluye `sistema-api.test.js`, los 71 endpoints por HTTP) (y 6 `todo` con reglas de vacaciones por confirmar) con `node --test test/*.test.js`.
 - **Herramientas:**
   - `scripts/generar-demo.js` y `scripts/empaquetar.js`;
   - `instalacion/windows/*.bat` (deben guardarse en CRLF y ASCII);
   - CI en `.github/workflows/`.
 - **Documentación del repositorio** (al día con la v0.7.0):
   - `docs/ESTADO-ACTUAL.md` (historial de versiones, pendientes, ramas);
-  - `docs/arquitectura.md` y diagramas Mermaid en `docs/arquitectura/`;
+  - `docs/arquitectura.md`, diagramas Mermaid en `docs/arquitectura/` y figuras formales en `docs/arquitectura/diagramas/`;
+  - `docs/pruebas.md` (plan y resultado de pruebas);
   - `docs/casos-de-uso.md` (CU01–CU26);
   - `docs/reglas-de-negocio.md` (RN01–RN34);
   - `docs/despliegue.md`;
@@ -135,7 +136,8 @@ El detalle está en `docs/ESTADO-ACTUAL.md`. En resumen:
 - **Versión 0.7.0**, en la rama `feat/puntualidad`. **`main` sigue en la v0.2.0** y nada se subió al remoto.
 - **Hecho:** auditoría del código; correcciones (deuda inventada, feriados, restauración, instaladores, migraciones);
   **V** cuenta de vacaciones; **Q** calidad de datos; **S** historial encadenado; **pedidos del docente** (módulos ocultables,
-  tardanza sin compensar, papeletas, llamados, descuentos, panel). 131 pruebas pasan.
+  tardanza sin compensar, papeletas, llamados, descuentos, panel); pruebas de sistema e instalación; diagramas formales
+  (`docs/arquitectura/diagramas/`) y Word de estado al día. 144 pruebas pasan.
 - **Producción.** La beta (v0.2.0) corre en la PC de la oficina, instalada con `git clone` porque el instalador viejo
   fallaba. La v0.7.0 todavía no se instaló allí.
 - **Falta:** confirmar las reglas de vacaciones con la resolución interna; instalar y probar en la oficina; ajustar

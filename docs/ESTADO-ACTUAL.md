@@ -12,6 +12,8 @@
 | Reglas del proyecto | `CLAUDE.md` |
 | Arquitectura en texto | `docs/arquitectura.md` |
 | Diagramas (Mermaid) | `docs/arquitectura/` (contexto, módulos, entidad-relación, secuencias) |
+| Diagramas formales para presentar (SVG y PNG) | `docs/arquitectura/diagramas/` (figuras 1 a 7, se regeneran con `generar.mjs --png`) |
+| Plan y resultado de pruebas | `docs/pruebas.md` |
 | Decisiones | `docs/decisiones/ADR-001` a `ADR-013` |
 | Reglas de negocio | `docs/reglas-de-negocio.md` (RN01–RN34) |
 | Casos de uso | `docs/casos-de-uso.md` (CU01–CU26) |
@@ -41,8 +43,9 @@ Del 12 al 18/12/2026, con datos ficticios. Cada versión es un commit en git (la
 
 Los commits `4f70dfe`, `3422dbd` y el último solo actualizan el Word y las evidencias.
 
-**Cifras de hoy:** 14 módulos (4 opcionales), 15 pantallas, 71 endpoints, 18 tablas, 7 migraciones, 131 pruebas que pasan y 6 pendientes
-(`todo`, reglas de vacaciones por confirmar), cobertura de líneas 92,4 %.
+**Cifras de hoy:** 14 módulos (4 opcionales), 15 pantallas, 71 endpoints, 18 tablas, 7 migraciones, 144 pruebas que pasan y 6 pendientes
+(`todo`, reglas de vacaciones por confirmar), cobertura de líneas 97,1 %. La prueba de sistema recorre los 71 endpoints por HTTP y la de
+instalación prueba el paquete y la actualización desde la v0.2.0 (`docs/pruebas.md`).
 
 ## 3. Lo que falta
 
@@ -81,10 +84,11 @@ Los commits `4f70dfe`, `3422dbd` y el último solo actualizan el Word y las evid
 ## 5. Cómo probarlo
 
 ```bash
-cd backend && npm test                 # 131 pruebas
+cd backend && npm test                 # 144 pruebas
 cd backend && npm run demo:reiniciar   # demo en http://127.0.0.1:3000, usuario demo / demo1234, datos ficticios
 cd frontend && npm install && npm run build   # si falta backend/public
 cd backend && npm run empaquetar -- --con-node   # paquete de instalación en dist/
+node backend/scripts/probar-instalacion.js dist/control-asistencia-v0.7.0 [--desde <paquete anterior>]
 node backend/src/cli.js verificar-auditoria      # integridad del historial
 ```
 
