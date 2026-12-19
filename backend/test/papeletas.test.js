@@ -32,6 +32,10 @@ describe('aplicar papeletas a un día', () => {
     const d = aplicarPapeletas(dia('09:00:00', '16:30:00'), [pap('PERMISO', '07:30', '09:00', 'CON_GOCE')], OFICINA);
     assert.equal(d.tardanza_min, 90, 'el dato se conserva'); assert.equal(d.deuda_tardanza_min, 0); assert.equal(d.deuda_min, 0);
   });
+  test('la hora final de un permiso cubre todo ese minuto: una marca a las 08:05:22 queda cubierta hasta las 08:05', () => {
+    const d = aplicarPapeletas(dia('08:05:22', '16:30:00'), [pap('PERMISO', '07:30', '08:05', 'CON_GOCE')], OFICINA);
+    assert.equal(d.deuda_tardanza_min, 0); assert.equal(d.deuda_min, 0);
+  });
   test('la permanencia autorizada quita el aviso, pero no se paga; la recuperación sí suma', () => {
     const base = dia('07:30:00', '20:30:00');
     assert.equal(base.permanencia_min, 240);

@@ -29,6 +29,7 @@ export function cargarConfig(argv = process.argv.slice(2)) {
     version: VERSION,
     modo: demo ? 'demo' : 'oficina',
     reiniciar: argv.includes('--reiniciar'),
+    expo: demo && argv.includes('--expo'),   // demo con ejemplos en todos los módulos (para exposiciones)
     host: env.HOST || '127.0.0.1',           // por defecto solo se accede desde la misma PC
     puerto: Number(env.PUERTO || 3000),
     datos,

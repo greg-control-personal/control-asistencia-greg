@@ -8,6 +8,7 @@
   "scripts": {
     "demo": "node src/servidor.js --demo",
     "demo:reiniciar": "node src/servidor.js --demo --reiniciar",
+    "demo:expo": "node src/servidor.js --demo --reiniciar --expo",
     "start": "node src/servidor.js",
     "test": "node --test test/*.test.js",
     "empaquetar": "node scripts/empaquetar.js"

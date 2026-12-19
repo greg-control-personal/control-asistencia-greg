@@ -69,7 +69,7 @@ Educación de Lambayeque (GRED). La usa una sola persona, la responsable del ár
   sqlite, mysql), `respaldo.js`, `restaurar.js`, `feriados.js` (Semana Santa calculada), `xlsx.js` (Excel sin
   dependencias), `anonimizar.js`, `tiempo.js` (hora local), `cli.js`, `servidor.js`, `rutas.js` (71 endpoints), `semilla.js`.
 - **Cambios a la base:** nunca editar `db/esquema.js`; agregar una migración al final de `db/migraciones.js` (una prueba lo vigila).
-- **Pruebas:** `backend/test/*.test.js`, 144 pruebas (incluye `sistema-api.test.js`, los 71 endpoints por HTTP) (y 6 `todo` con reglas de vacaciones por confirmar) con `node --test test/*.test.js`.
+- **Pruebas:** `backend/test/*.test.js`, 146 pruebas (incluye `sistema-api.test.js`, los 71 endpoints por HTTP) (y 6 `todo` con reglas de vacaciones por confirmar) con `node --test test/*.test.js`.
 - **Herramientas:**
   - `scripts/generar-demo.js` y `scripts/empaquetar.js`;
   - `instalacion/windows/*.bat` (deben guardarse en CRLF y ASCII);
@@ -137,7 +137,7 @@ El detalle está en `docs/ESTADO-ACTUAL.md`. En resumen:
 - **Hecho:** auditoría del código; correcciones (deuda inventada, feriados, restauración, instaladores, migraciones);
   **V** cuenta de vacaciones; **Q** calidad de datos; **S** historial encadenado; **pedidos del docente** (módulos ocultables,
   tardanza sin compensar, papeletas, llamados, descuentos, panel); pruebas de sistema e instalación; diagramas formales
-  (`docs/arquitectura/diagramas/`) y Word de estado al día. 144 pruebas pasan.
+  (`docs/arquitectura/diagramas/`) y Word de estado al día; demo de expo (`iniciar-expo.bat`, `npm run demo:expo`, guion en `docs/guion-expo.md`). 146 pruebas pasan.
 - **Producción.** La beta (v0.2.0) corre en la PC de la oficina, instalada con `git clone` porque el instalador viejo
   fallaba. La v0.7.0 todavía no se instaló allí.
 - **Falta:** confirmar las reglas de vacaciones con la resolución interna; instalar y probar en la oficina; ajustar

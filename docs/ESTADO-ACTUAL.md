@@ -43,7 +43,7 @@ Del 12 al 18/12/2026, con datos ficticios. Cada versión es un commit en git (la
 
 Los commits `4f70dfe`, `3422dbd` y el último solo actualizan el Word y las evidencias.
 
-**Cifras de hoy:** 14 módulos (4 opcionales), 15 pantallas, 71 endpoints, 18 tablas, 7 migraciones, 144 pruebas que pasan y 6 pendientes
+**Cifras de hoy:** 14 módulos (4 opcionales), 15 pantallas, 71 endpoints, 18 tablas, 7 migraciones, 146 pruebas que pasan y 6 pendientes
 (`todo`, reglas de vacaciones por confirmar), cobertura de líneas 97,1 %. La prueba de sistema recorre los 71 endpoints por HTTP y la de
 instalación prueba el paquete y la actualización desde la v0.2.0 (`docs/pruebas.md`).
 
@@ -84,7 +84,8 @@ instalación prueba el paquete y la actualización desde la v0.2.0 (`docs/prueba
 ## 5. Cómo probarlo
 
 ```bash
-cd backend && npm test                 # 144 pruebas
+cd backend && npm test                 # 146 pruebas
+cd backend && npm run demo:expo        # demo para exponer: ejemplos en todos los módulos (o doble clic en iniciar-expo.bat)
 cd backend && npm run demo:reiniciar   # demo en http://127.0.0.1:3000, usuario demo / demo1234, datos ficticios
 cd frontend && npm install && npm run build   # si falta backend/public
 cd backend && npm run empaquetar -- --con-node   # paquete de instalación en dist/

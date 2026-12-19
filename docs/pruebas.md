@@ -12,7 +12,7 @@
 | **Instalación y actualización** | El paquete ZIP en una carpeta limpia y en modo oficina; y la actualización desde la v0.2.0 que corre hoy en la oficina | `node backend/scripts/probar-instalacion.js <paquete> [--desde <paquete anterior>]` | 16 de 16 y 22 de 22 |
 | Aceptación (recorrido) | Todas las pantallas en el navegador, sin errores en la consola | A mano, con la demo | Sin errores |
 
-**Total de la suite automática:** 150 pruebas: 144 pasan, 0 fallan y 6 están pendientes (`todo`, reglas de vacaciones que confirma la
+**Total de la suite automática:** 152 pruebas: 146 pasan, 0 fallan y 6 están pendientes (`todo`, reglas de vacaciones que confirma la
 resolución interna). Cobertura de líneas del backend: 97,1 % (funciones 97,8 %) (`node --test --experimental-test-coverage test/*.test.js`).
 
 ## 2. Archivos de prueba
@@ -20,7 +20,7 @@ resolución interna). Cobertura de líneas del backend: 97,1 % (funciones 97,8 %
 | Archivo | Pruebas | Qué cubre |
 |---|---|---|
 | `motor.test.js` | 15 | Cálculo diario: refrigerio, tolerancia, tardanza que no se compensa, salida anticipada, rebotes, feriados, compensación de limpieza |
-| `papeletas.test.js` | 10 | Permiso con goce, a recuperar o a descontar; permanencia; recuperación; saldo del mes y cierre; servicio con auditoría |
+| `papeletas.test.js` | 11 | Permiso con goce, a recuperar o a descontar; permanencia; recuperación; saldo del mes y cierre; servicio con auditoría |
 | `llamados.test.js` | 2 | Solo cuentan las tardanzas que se descuentan; generar, entregar, anular; número sin reutilizar; límite como parámetro |
 | `descuentos.test.js` | 4 | Valor del minuto con base 30 o días laborables; sueldo vigente; Excel con fórmulas; el sueldo no sale en la copia anonimizada |
 | `panel.test.js` | 2 | Porcentaje sobre días trabajados; vistas diaria, semanal y mensual; monto solo con Descuentos activo |
@@ -33,6 +33,7 @@ resolución interna). Cobertura de líneas del backend: 97,1 % (funciones 97,8 %
 | `auditoria.test.js` | 11 | Historial encadenado: nueve formas de alterarlo, cadena rehecha, restauración |
 | `operacion.test.js` | 3 | Configuración de oficina, migraciones una sola vez, respaldo y copia anonimizada |
 | `sistema-api.test.js` | 13 | **Prueba de sistema** por HTTP (sección 3) |
+| `demo-expo.test.js` | 1 | La demo de expo deja ejemplos en todos los módulos y no los duplica |
 
 ## 3. Prueba de sistema por HTTP (`sistema-api.test.js`)
 

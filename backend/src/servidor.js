@@ -1,11 +1,11 @@
 import { cargarConfig } from './config.js';
 import { crearAplicacion } from './aplicacion.js';
-import { cargarDemo } from './demo.js';
+import { cargarDemo, cargarExpo } from './demo.js';
 import { programarRespaldoDiario } from './respaldo.js';
 
 const cfg = cargarConfig();
 const { servidor, servicios } = await crearAplicacion(cfg);
-if (cfg.modo === 'demo') await cargarDemo(servicios);
+if (cfg.modo === 'demo') { await cargarDemo(servicios); if (cfg.expo) await cargarExpo(servicios); }
 else {
   const n = await servicios.db.get('SELECT COUNT(*) AS n FROM usuario');
   if (Number(n.n) === 0) console.warn('\n⚠  No hay usuarios. Cree uno con:  node src/cli.js crear-usuario <usuario> "<Nombre completo>"\n');

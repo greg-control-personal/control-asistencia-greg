@@ -16,9 +16,11 @@ export const ir = (destino) => { window.location.hash = destino; };
 // ---------- Periodo de trabajo (mes) compartido por todas las pantallas ----------
 const PeriodoCtx = createContext(null);
 export const usePeriodo = () => useContext(PeriodoCtx);
-export function ProveedorPeriodo({ children }) {
-  const inicial = (() => { try { return localStorage.getItem('periodo') || hoy().slice(0, 7); } catch { return hoy().slice(0, 7); } })();
-  const [mes, setMesBase] = useState(inicial);
+export function ProveedorPeriodo({ children, sugerido }) {
+  const guardado = (() => { try { return localStorage.getItem('periodo'); } catch { return null; } })();
+  const [mes, setMesBase] = useState(guardado || sugerido || hoy().slice(0, 7));
+  // En la demo, si nadie eligió un mes, se abre en el último mes con datos
+  useEffect(() => { if (!guardado && sugerido) setMesBase(sugerido); }, [sugerido]); // eslint-disable-line react-hooks/exhaustive-deps
   const setMes = (m) => { setMesBase(m); try { localStorage.setItem('periodo', m); } catch { /* sin almacenamiento */ } };
   return <PeriodoCtx.Provider value={{ mes, setMes, ...limitesMes(mes) }}>{children}</PeriodoCtx.Provider>;
 }

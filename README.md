@@ -9,10 +9,13 @@ feriado, compensación de fin de semana. No modifica el SIGA: los datos entran e
 > **Estado: prototipo funcional (v0.7).** Las reglas marcadas como provisionales deben validarse con la responsable del área.
 
 ## Probarlo en 1 minuto (modo demo, datos ficticios)
+
+En Windows basta con doble clic en `iniciar-expo.bat` (guion de exposición en `docs/guion-expo.md`).
 Requisito: **Node.js 22.13 o superior** (se recomienda la versión LTS más reciente). No necesita MySQL ni `npm install`.
 ```bash
 cd backend
 npm run demo:reiniciar      # crea una base de prueba con 8 trabajadores ficticios
+npm run demo:expo           # igual, con ejemplos en papeletas, llamados, descuentos y panel (para exponer)
 ```
 Abra <http://127.0.0.1:3000> e ingrese con **demo / demo1234**. Para probar la importación use los archivos de
 `datos-demo/para-probar/` con el rango 01/01/2026 – 23/10/2026: verá dos marcas que "desaparecieron del SIGA" y un trabajador nuevo.

@@ -91,7 +91,7 @@ function App() {
   const Pagina = (opcional && !modulos.estado[opcional]) ? Inicio : (PAGINAS[pag] || Inicio);
   return (
     <ProveedorModulos valor={{ ...modulos, recargar: cargarModulos }}>
-      <ProveedorPeriodo>
+      <ProveedorPeriodo sugerido={info.periodoSugerido}>
         <Marco usuario={sesion} modo={modo} version={info.version} salir={salir} actual={pag || 'inicio'} modulos={modulos.estado}>
           <Pagina param={param} consulta={consulta} />
         </Marco>

@@ -16,7 +16,9 @@ export function registrarRutas(r, s, cfg) {
   const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
   // Seguridad
-  r.get('/api/info', () => ({ modo: cfg.modo, version: cfg.version, motor: cfg.motor }), { publica: true });
+  // En la demo se sugiere el último mes con datos, para no abrir en un mes vacío
+  r.get('/api/info', async () => ({ modo: cfg.modo, version: cfg.version, motor: cfg.motor,
+    periodoSugerido: cfg.modo === 'demo' ? ((await s.db.get('SELECT MAX(hasta) AS h FROM importacion'))?.h || '').slice(0, 7) || null : null }), { publica: true });
   r.get('/api/sesion', (ctx) => ({ usuario: ctx.sesion ? { usuario: ctx.sesion.usuario, nombre: ctx.sesion.nombre, rol: ctx.sesion.rol } : null }), { publica: true });
   r.post('/api/sesion', async (ctx) => {
     const usuario = await s.seguridad.autenticar(ctx.cuerpo.usuario, ctx.cuerpo.clave);

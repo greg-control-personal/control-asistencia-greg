@@ -55,10 +55,12 @@ export function aplicarPapeletas(d, papeletas, grupo, margen = 60) {
   for (const p of papeletas) {
     const a = seg(p.desde), b = seg(p.hasta);
     if (p.tipo === 'PERMISO') {
+      // Las papeletas se escriben al minuto: un ingreso "hasta las 08:05" cubre también una marca de las 08:05:22
+      const bFin = primera <= b + 59 && primera > b ? primera : b;
       // La parte antes de la primera marca cubre la tardanza; el resto, lo que quedó por regularizar
-      const alInicio = solape(a, b, ent, primera);
+      const alInicio = solape(a, bFin, ent, primera);
       const tard = r2(Math.min(r.deuda_tardanza_min, alInicio));
-      const reg = r2(Math.min(r.por_regularizar_min, solape(a, b, ent, sal) - alInicio));
+      const reg = r2(Math.min(r.por_regularizar_min, solape(a, b, ent, sal) - solape(a, b, ent, primera)));
       r.deuda_tardanza_min = r2(r.deuda_tardanza_min - tard); r.por_regularizar_min = r2(r.por_regularizar_min - reg);
       if (tard + reg > 0) { cuenta(p, r2(tard + reg)); r.observaciones.push(`Permiso de ${Math.round(tard + reg)} min ${A_CUENTA[p.a_cuenta].toLowerCase()} (${quien(p)})`); }
     } else {
